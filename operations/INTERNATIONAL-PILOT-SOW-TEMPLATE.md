@@ -1,5 +1,5 @@
 # MERCOPACT — International Buyer Development Statement of Work
-**Blank template, 15 October 2026. Not a signed contract or legal advice.** Obtain appropriate legal/privacy advice for actual client and target jurisdictions.
+**Draft template, revised 1 December 2026. Not a signed contract or legal advice.** Obtain appropriate legal/privacy advice for actual client and target jurisdictions.
 
 ## Contracting and project authority
 Provider legal contracting entity: [TO VERIFY].
@@ -17,6 +17,23 @@ Select and price ONE initial mode:
 - Mode A — client-provided existing enquiries / trade-show contacts / referrals: verify original data rights, recency, permission and relevance before any re-engagement.
 - Mode B — new-market corporate account research and authorized outreach: source-checked account fit and qualified buying roles; cold accounts are not treated as active buyer requests.
 Combined/extra modes require a separate written scope, price and approval.
+
+## Standard Buyer Development Pilot proposal
+
+Use this scope for Mode B. Name one decision the manufacturer wants to make, one product, one country and the buyer type. Record its MOQ, delivered price assumptions, capacity, lead time and who can act on a buyer response.
+
+| Milestone | Scope | Timing and payment |
+|---|---|---|
+| Kickoff | Confirm specifications, buyer criteria, commercial decision and client reviewer. | $1,500 USD upfront. |
+| Ranked shortlist | 20 researched accounts with source, dated evidence, reason for ranking, buying role and proposed action. Include outreach plan and drafts. Agree up to 12 priorities and keep eight in reserve. | Due within seven business days of cleared kickoff payment and complete inputs. $1,500 USD at delivery of the shortlist, plan and drafts. |
+| Approved outreach | Up to 20 first approaches and 12 follow-ups to the approved priority accounts. Provide weekly updates and record approvals, actual replies, owner, next step and due date. | 21 calendar days from clearance of the second payment and receipt of approvals and access. |
+| Decision review and handoff | Give the client the full register and reply history. Review what buyers actually said. Agree whether to continue, revise the segment or hand over. The client owns pricing, quotations and samples. | Agree the review date at kickoff and revise it if access or approval moves the start date. |
+
+Flag duplicate or out-of-criteria entries within five business days of shortlist delivery. Replace confirmed mismatches within five business days of confirmation. If a replacement cannot be found, discuss adjusted scope or a proportional refund for missing entries.
+
+### Optional continuation
+
+List the Pilot price and any optional continuation separately in the client’s proposal. Confirm the total, credit for the Pilot fee, and the approval and billing dates for each additional cycle. For each Managed Buyer Development cycle, name the opportunities to work, owner and review date. Include up to 20 new companies, 25 approved outreach or follow-up actions, 30 active accounts and weekly reviews. Recommend continuation when the register shows a confirmed commercial next step or another documented opportunity the client agrees to pursue, with an owner who has the capacity to act.
 
 ## Deliverables and acceptance
 | Deliverable | Exact quota, format, timeline (to be negotiated) | Evidence required |

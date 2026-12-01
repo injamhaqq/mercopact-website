@@ -6,8 +6,8 @@ const read = f => fs.readFileSync(path.join(root,f),'utf8');
 const exists = f => fs.existsSync(path.join(root,f));
 let checks = 0;
 const ensure = (pass, why) => { checks++; if (!pass) throw new Error(why); };
-const nested = ['services/index.html','strategic-sourcing/index.html','commercial-intelligence/index.html','opportunities/index.html','managed-export-sales/index.html','opportunity-recovery/index.html'];
-const pages = [...fs.readdirSync(root).filter(f=>f.endsWith('.html')&&!f.startsWith('route-')&&!['buyer-growth.html','bangladesh-market-entry.html'].includes(f)),...nested];
+const nested = ['services/index.html','strategic-sourcing/index.html','commercial-intelligence/index.html','opportunities/index.html','managed-export-sales/index.html','opportunity-recovery/index.html','buyer-outreach-sprint/index.html'];
+const pages = [...fs.readdirSync(root).filter(f=>f.endsWith('.html')&&!f.startsWith('route-')&&!['buyer-growth.html','bangladesh-market-entry.html','global-buyer-pilot.html'].includes(f)),...nested];
 const routes = new Map([['/','index.html'],...nested.map(f=>['/'+f.replace('index.html',''),f])]);
 for (const f of fs.readdirSync(root).filter(f=>f.startsWith('route-')&&f.endsWith('.html'))) {
   const html=read(f), route=html.match(/^permalink:\s*(\S+)/m)?.[1];
@@ -49,12 +49,14 @@ for(const f of pages) {
   ensure(!/clarity\.ms|formsubmit\.co/i.test(html),f+' loads a retired provider');
   ensure(!/href="mailto:/i.test(html),f+' advertises unverified mailbox');
 }
-for (const [file, target] of [['buyer-growth.html','/contact/'],['bangladesh-market-entry.html','/international-markets/'],['route-global-buyer-pilot.html','/global-buyer-pilot.html']]) {
+for (const [file, target] of [['buyer-growth.html','/contact/'],['bangladesh-market-entry.html','/international-markets/']]) {
   const html = read(file);
   ensure(html.includes('noindex') && html.includes('location.replace("' + target + '"') && html.includes('href="' + target + '"'),file+' has no working redirect');
 }
-const home=read('index.html'), brief=read('buyer-development.html'), sprint=read('global-buyer-pilot.html'), managed=read('managed-export-sales/index.html'), pricing=read('packages.html'), contact=read('contact.html'), terms=read('terms.html'), form=read('assets/js/forms.js');
-ensure(home.replace(/<[^>]+>/g,'').includes('Find buyers worth approaching.'),'Global hero missing');
+const legacyPilot = read('global-buyer-pilot.html');
+ensure(legacyPilot.includes('noindex') && legacyPilot.includes('url=/packages/#pilot') && legacyPilot.includes('location.replace("/packages/"+location.search+"#pilot")') && read('route-global-buyer-pilot.html').includes('include_relative global-buyer-pilot.html'), 'Both old Pilot URLs must lead to the current Pilot');
+const home=read('index.html'), brief=read('buyer-development.html'), sprint=read('buyer-outreach-sprint/index.html'), managed=read('managed-export-sales/index.html'), pricing=read('packages.html'), contact=read('contact.html'), terms=read('terms.html'), form=read('assets/js/forms.js');
+ensure(home.replace(/<[^>]+>/g,'').includes('Find overseas buyers worth approaching.'),'Global hero missing');
 ensure(home.includes('href="/packages/#pilot"') && home.includes('href="/research-examples.html"'),'Primary journey missing');
 for (const [name, fee, page, scope] of [
   ['Buyer Development Brief','$600',brief,'12 researched buyer accounts'],
@@ -78,14 +80,19 @@ ensure(outreachOption.includes('Buyer Outreach Sprint') && outreachOption.includ
 ensure(outreachOption.includes('$2,400 for the Brief plus Sprint') && outreachOption.includes('researches 20 to select the best 12'),'Pilot comparison must explain the added scope');
 const quoteSection=pricing.match(/<section[^>]+id="quote-follow-up"[\s\S]*?<\/section>/)?.[0] || '';
 for(const detail of ['Export Quote &amp; Sample Sprint','10 open','10 business days','fixed fee','data-enquiry-package="quote-follow-up"','Fictional example']) ensure(quoteSection.includes(detail),'Quote Sprint detail missing: '+detail);
-ensure(!/\$[\d,]+/.test(quoteSection),'Quote follow-up fee belongs in the individual scope');
+ensure(quoteSection.includes('$1,250 USD') && quoteSection.includes('up to six approved follow-ups'), 'Quote Sprint price or follow-up scope missing');
+for (const html of [home, pricing, contact, terms, read('opportunity-recovery/index.html')]) ensure(html.includes('$1,250'), 'Quote Sprint price differs across pages');
+ensure(pages.every(page => !read(page).includes('$9,000')), 'The optional combined scope belongs in individual proposals');
+ensure(pricing.includes('id="managed-continuation"') && pricing.includes('$3,000 USD per month'), 'Managed continuation and its monthly rate must be visible');
 for (const [label, html] of [['home',home],['pricing',pricing],['terms',terms],['enquiry',contact]]) {
   ensure(/20(?:-account| ranked| buyer)/.test(html) && html.includes('eight reserve'),label+' missing Pilot account scope');
 }
 
 ensure(sprint.includes('$900 at kickoff') && sprint.includes('day-seven milestone'),'Sprint milestone mismatch');
 ensure(terms.includes('the agreement applies'),'Signed agreement boundary missing');
-for(const report of ['sample-market-access.html','sample-uae-packaging.html','sample-india-packaging.html','sample-eu-us-jute-bags.html','sample-eu-garments-knitwear.html','sample-eu-uk-leather-footwear.html'])ensure(read('research-examples.html').includes('href="/'+report+'"'),'Research hub missing '+report);
+for(const report of ['sample-market-access.html','sample-uae-packaging.html','sample-ireland-folding-cartons.html','sample-eu-us-jute-bags.html','sample-eu-garments-knitwear.html','sample-eu-uk-leather-footwear.html'])ensure(read('research-examples.html').includes('href="/'+report+'"'),'Research hub missing '+report);
+const irelandRegister = read('assets/examples/mercopact-ireland-carton-register.csv');
+ensure(/innov8 LABS/.test(irelandRegister) && /Dollard Packaging/.test(irelandRegister), 'Ireland proof needs a hold account and an excluded account');
 ensure(exists('assets/examples/mercopact-recovery-example.csv'),'Recovery example missing');
 ensure(read('about.html').includes('<h1>Across Markets. With Confidence.</h1>') && read('about.html').includes('mercopact-emblem.webp'),'About is missing the original brand promise or emblem');
 ensure(read('about.html').includes('href="https://www.linkedin.com/in/injamhaq/"'),'Founder LinkedIn missing');
@@ -120,7 +127,8 @@ for (const pathname of reachable) {
   }
 }
 for (const pathname of pageLinks.keys()) ensure(reachable.has(pathname), 'No visitor link from the homepage to '+pathname);
-ensure(urls.length===27,'Offer release must retain all 27 canonical routes');
+ensure(urls.length===27,'Offer release must preserve 27 sitemap routes');
+ensure(!urls.some(url => url.includes('global-buyer-pilot') || url.includes('sample-india-packaging')), 'Sitemap must omit migrated or archived URLs');
 ensure(urls.length===new Set(urls).size,'Duplicate sitemap URLs');
 for(const url of urls){const u=new URL(url);ensure(u.hostname==='mercopact.com','Foreign sitemap domain');const mapped = routes.get(u.pathname)||u.pathname.slice(1); ensure(exists(mapped),'Missing sitemap page '+u.pathname);const wrapper=read(mapped); const include=wrapper.match(/include_relative\s+(\S+)/)?.[1];ensure((include?read(include):wrapper).includes('rel="canonical" href="'+url+'"'),'Canonical mismatch '+u.pathname);}
 for(const page of nested)ensure(urls.includes('https://mercopact.com/'+page.replace('index.html','')),'Missing nested sitemap '+page);

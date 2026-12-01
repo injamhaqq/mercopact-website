@@ -11,7 +11,7 @@ for(const f of fs.readdirSync(root).filter(f=>f.startsWith('route-')&&f.endsWith
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),local=routes.get(p)||(p.endsWith('/')?p.slice(1)+'index.html':p.slice(1)),f=path.resolve(root,local);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return;}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);}catch{res.writeHead(400).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true});
+const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
 let count=0;function ensure(ok,why){if(!ok)throw Error(why);count++;}
 async function context(width,js=true){const ctx=await browser.newContext({viewport:{width,height:840},reducedMotion:'reduce',javaScriptEnabled:js});await ctx.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());return ctx;}
 async function load(page,url){const response=await page.goto(origin+url,{waitUntil:'domcontentloaded',timeout:30000});ensure(response?.ok(),'Page not reachable '+url);await page.waitForSelector('h1');}
@@ -19,7 +19,7 @@ async function layout(page,label){const size=await page.evaluate(()=>({scroll:do
 try{
 for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  const ctx=await context(width),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find buyers worth approaching.'),'Current hero missing');
+ await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find overseas buyers worth approaching.'),'Current hero missing');
  await layout(page,'home '+width);
  const entry=await page.locator('.home-entry').evaluate(el=>({
   bg:getComputedStyle(el).backgroundColor,
@@ -30,7 +30,7 @@ for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  ensure(action.bg==='rgb(200, 155, 60)' && action.fg==='rgb(11, 31, 51)','Primary home action must use brass and navy');
  await page.locator('.home-hero-photo').evaluate(img=>img.decode());
  const sourceLink=page.locator('#buyer-method .method-step a');
- ensure((await sourceLink.getAttribute('href'))?.startsWith('https://www.jutebag.co.uk/'),'Buyer example lacks a traceable source');
+ ensure((await sourceLink.getAttribute('href'))?.startsWith('https://weareinnov8labs.com/'),'Buyer example lacks a traceable source');
  ensure(await page.getByRole('complementary',{name:'Sample buyer register'}).isVisible(),'Buyer register preview missing');
  const hero=await page.locator('.home-hero > .container').evaluate(el=>({
   columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
@@ -42,9 +42,9 @@ for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  if(width<=1180){const toggle=page.locator('.menu-toggle');ensure(await toggle.isVisible(),'Mobile toggle missing '+width);await toggle.click();ensure(await toggle.getAttribute('aria-expanded')==='true','Menu failed');ensure(await page.locator('#primary-navigation').isVisible(),'Nav not visible');ensure(await page.locator('.header-cta .btn').isVisible(),'CTA not visible');await page.keyboard.press('Escape');ensure(await toggle.getAttribute('aria-expanded')==='false','Escape failed');}else ensure(await page.locator('.site-nav').isVisible(),'Desktop nav missing');
  ensure(!errors.length,'JS error '+width+' '+errors.join(';'));if([320,390,1440].includes(width))await page.screenshot({path:path.join(shots,'homepage-'+width+'.png'),fullPage:true});await ctx.close();
 }
-const paths=['/','/packages/','/contact/','/global-buyer-pilot.html','/services/','/strategic-sourcing/','/commercial-intelligence/','/opportunities/','/managed-export-sales/','/opportunity-recovery/','/buyer-development/','/international-markets/','/about/','/privacy/','/terms/','/research-examples.html','/capabilities.html','/how-we-work/','/trust-and-method.html','/pilot-deliverables.html','/industries/','/sample-eu-us-jute-bags.html','/sample-eu-garments-knitwear.html','/sample-eu-uk-leather-footwear.html','/sample-market-access.html','/sample-uae-packaging.html','/sample-india-packaging.html'];
+const paths=['/','/packages/','/contact/','/buyer-outreach-sprint/','/services/','/strategic-sourcing/','/commercial-intelligence/','/opportunities/','/managed-export-sales/','/opportunity-recovery/','/buyer-development/','/international-markets/','/about/','/privacy/','/terms/','/research-examples.html','/capabilities.html','/how-we-work/','/trust-and-method.html','/pilot-deliverables.html','/industries/','/sample-eu-us-jute-bags.html','/sample-eu-garments-knitwear.html','/sample-eu-uk-leather-footwear.html','/sample-market-access.html','/sample-uae-packaging.html','/sample-ireland-folding-cartons.html'];
 for(const width of [320,390,1440]){const ctx=await context(width),page=await ctx.newPage();for(const url of paths){const errors=[],listener=e=>errors.push(e.message);page.on('pageerror',listener);await load(page,url);ensure(await page.locator('h1').count()===1,'Exactly one H1 '+url);await layout(page,url+' '+width);ensure(!errors.length,'JS errors '+url+' '+errors.join(';'));page.off('pageerror',listener);if(url==='/pilot-deliverables.html'){ensure(await page.locator('.evidence-card').count()===2,'Sample account cards missing');await page.screenshot({path:path.join(shots,'sample-brief-'+width+'.png'),fullPage:true});}if(url==='/research-examples.html')await page.screenshot({path:path.join(shots,'research-'+width+'.png'),fullPage:true});if(url==='/contact/')await page.screenshot({path:path.join(shots,'contact-'+width+'.png'),fullPage:true});if(url==='/packages/'){const options=page.locator('.pricing-alternatives .pricing-option');
-ensure(await options.count()===3,'Research, existing Brief and monthly support must each have a disclosure');
+ensure(await options.count()===2 && await page.locator('#managed-continuation').isVisible(),'Monthly support should be visible beside the Pilot and the two smaller offers');
 ensure(await page.locator('.pricing-routes a[href="#pilot-scope"]').isVisible() && await page.locator('.pricing-routes a[href="#quote-follow-up"]').isVisible(),'Both buying situations must be visible');
 const pilotAction=page.locator('.pilot-price-panel .btn-dark');
 ensure(await pilotAction.getAttribute('href')==='#request-scope','Primary pricing action must stay on the pricing page');
@@ -54,7 +54,7 @@ await page.screenshot({path:path.join(shots,'pricing-first-screen-'+width+'.png'
 const paymentStages=await page.locator('.pilot-price-panel .pilot-milestones dt').allTextContents();
 ensure(paymentStages.length===2 && paymentStages[0].includes('$1,500 at kickoff') && paymentStages[1].includes('$1,500 at shortlist delivery'),'Pilot must show both payment milestones with its price');
 const positions=await options.evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().top));
-ensure(positions[0]<positions[1] && positions[1]<positions[2],'Secondary prices must stay in reading order');
+ensure(positions[0]<positions[1],'Secondary prices must stay in reading order');
 const briefOption=options.first();
 ensure(!await briefOption.locator('h3').isVisible(),'The secondary offer details should start collapsed');
 await briefOption.locator('summary').press('Enter');
@@ -66,7 +66,7 @@ ensure(await question.locator('p').isVisible(),'The FAQ must open with the keybo
 const textColor=await pilotAction.evaluate(el=>getComputedStyle(el).color);
 ensure(textColor==='rgb(255, 255, 255)','Pilot button needs a legible label');
 await page.evaluate(()=>window.scrollTo(0,0));
-const body=await page.locator('body').innerText();for(const p of ['$600','$1,800','$3,000/month','fixed project fee'])ensure(body.includes(p),'Missing price '+p);await page.screenshot({path:path.join(shots,'engagements-'+width+'.png'),fullPage:true});}}await ctx.close();}
+const body=await page.locator('body').innerText();for(const p of ['$600','$1,800','$3,000 USD per month','$1,250 USD','fixed project fee'])ensure(body.includes(p),'Missing price '+p);await page.screenshot({path:path.join(shots,'engagements-'+width+'.png'),fullPage:true});}}await ctx.close();}
 const aboutContext=await context(390),aboutPage=await aboutContext.newPage();
 await load(aboutPage,'/about/');
 ensure(await aboutPage.getByRole('heading',{name:'Across Markets. With Confidence.'}).isVisible(),'Brand promise is missing from About');
@@ -79,10 +79,10 @@ const motionPage=await animated.newPage();
 await load(motionPage,'/');
 await motionPage.getByRole('link',{name:'Preview the buyer register'}).press('Enter');
 ensure(motionPage.url().endsWith('#buyer-register'),'Preview link did not open the register');
-await motionPage.getByRole('link',{name:'See how we assess this buyer'}).press('Enter');
+await motionPage.getByRole('link',{name:'See what we would check'}).press('Enter');
 ensure(motionPage.url().endsWith('#buyer-method'),'Register did not lead to the buyer walkthrough');
 await motionPage.getByText('Check what the listing leaves open',{exact:true}).press('Enter');
-ensure(await motionPage.getByText(/Whether the company wants a new supplier/).isVisible(),'Evidence interaction is not keyboard accessible');
+ensure(await motionPage.getByText(/who makes the decision/).isVisible(),'Evidence interaction is not keyboard accessible');
 await animated.close();
 
 const nojs=await context(390,false),np=await nojs.newPage();
@@ -100,8 +100,17 @@ ensure(np.url().endsWith('#request-scope'),'No-JS pricing jump missing');
 ensure(await np.locator('#request-scope noscript a').isVisible(),'No-JS pricing enquiry fallback missing');
 await nojs.close();
 const ctx=await context(390),p=await ctx.newPage();
+for (const url of ['/global-buyer-pilot.html', '/global-buyer-pilot/']) {
+  await p.goto(origin+url+'?utm_source=legacy');
+  await p.waitForURL(origin+'/packages/?utm_source=legacy#pilot');
+  ensure(await p.locator('#pilot').isVisible(), 'Legacy route did not reach the Pilot '+url);
+}
+await load(p,'/sample-ireland-folding-cartons.html');
+const irelandDownload = p.waitForEvent('download');
+await p.locator('a[download]').first().click();
+ensure((await irelandDownload).suggestedFilename()==='mercopact-ireland-carton-register.csv','Wrong Ireland register downloaded');
 for (const [service, expected] of [
-  ['/global-buyer-pilot.html', 'Buyer Outreach Sprint'],
+  ['/buyer-outreach-sprint/', 'Buyer Outreach Sprint'],
   ['/opportunity-recovery/', 'Export Quote & Sample Sprint'],
   ['/managed-export-sales/', 'Managed Buyer Development'],
   ['/strategic-sourcing/', 'Specialist project']
@@ -146,7 +155,7 @@ const sample = p.getByRole('link',{name:'Download the sample buyer register (CSV
 const downloadPromise = p.waitForEvent('download');
 await sample.click();
 const download = await downloadPromise;
-ensure(download.suggestedFilename()==='mercopact-pilot-handoff-example.csv','Wrong sample downloaded');
+ensure(download.suggestedFilename()==='mercopact-ireland-carton-register.csv','Wrong sample downloaded');
 const walkthrough=p.locator('#sample-walkthrough');
 await walkthrough.locator('summary').press('Enter');
 ensure(await walkthrough.locator('blockquote').isVisible(),'Sample outreach draft is inaccessible');
