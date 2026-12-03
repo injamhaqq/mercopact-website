@@ -92,6 +92,9 @@ ensure(await np.getByText('Find a product match',{exact:true}).isVisible(),'Buye
 await load(np,'/');
 await np.getByRole('link',{name:'See the sample outreach draft'}).click();
 ensure(await np.locator('#sample-first-message').isVisible(),'Sample draft link must open the message without JavaScript');
+await load(np,'/');
+await np.getByRole('link',{name:'See how we handle a quote request'}).click();
+ensure(np.url().endsWith('#pilot-example') && await np.locator('#pilot-example-label').isVisible(),'Quote handoff link must open the labeled fictional example without JavaScript');
 await load(np,'/packages/');
 await np.locator('.pricing-routes a[href="#quote-follow-up"]').click();
 ensure(np.url().endsWith('#quote-follow-up') && await np.locator('#quote-follow-up h2').isVisible(),'Quote follow-up needs a working no-JS route');
