@@ -1,5 +1,5 @@
 # MERCOPACT — International Buyer Development Statement of Work
-**Draft template, revised 1 December 2026. Not a signed contract or legal advice.** Obtain appropriate legal/privacy advice for actual client and target jurisdictions.
+**Draft template, revised 5 December 2026. Not a signed contract or legal advice.** Obtain appropriate legal/privacy advice for actual client and target jurisdictions.
 
 ## Contracting and project authority
 Provider legal contracting entity: [TO VERIFY].
@@ -26,10 +26,22 @@ Use this scope for Mode B. Name one decision the manufacturer wants to make, one
 |---|---|---|
 | Kickoff | Confirm specifications, buyer criteria, commercial decision and client reviewer. | $1,500 USD upfront. |
 | Ranked shortlist | 20 researched accounts with source, dated evidence, reason for ranking, buying role and proposed action. Include outreach plan and drafts. Agree up to 12 priorities and keep eight in reserve. | Due within seven business days of cleared kickoff payment and complete inputs. $1,500 USD at delivery of the shortlist, plan and drafts. |
-| Approved outreach | Up to 20 first approaches and 12 follow-ups to the approved priority accounts. Provide weekly updates and record approvals, actual replies, owner, next step and due date. | 21 calendar days from clearance of the second payment and receipt of approvals and access. |
+| Approved outreach | Up to 20 first messages and 12 follow-ups across up to 12 approved priority companies. A company may have more than one approved relevant contact. Follow-ups are counted separately from first messages. Provide weekly updates and record approvals, actual replies, owner, next step and due date. | 21 calendar days from clearance of the second payment and receipt of approvals and access. |
 | Decision review and handoff | Give the client the full register and reply history. Review what buyers actually said. Agree whether to continue, revise the segment or hand over. The client owns pricing, quotations and samples. | Agree the review date at kickoff and revise it if access or approval moves the start date. |
 
 Flag duplicate or out-of-criteria entries within five business days of shortlist delivery. Replace confirmed mismatches within five business days of confirmation. If a replacement cannot be found, discuss adjusted scope or a proportional refund for missing entries.
+
+### Pilot success agreement
+
+Attach [the one-page Pilot Success Agreement](PILOT-SUCCESS-AGREEMENT.md) to every Pilot proposal. Complete it with the client at kickoff and use the agreed criteria at handoff.
+
+| Agree at kickoff | Record during the Pilot |
+|---|---|
+| **Decision to make** [product, buyer segment, country and decision at review] | Record buyer fit, buying authority, timing and the evidence for each account. |
+| **Qualified reply** [signals relevant to the product] | Count a substantive reply from a relevant buying contact that confirms a concrete need or a specific buying next step. Track referrals and other replies separately. |
+| **Quote or sample threshold** [required specs, volume, timing, destination and sample terms] | Log the buyer’s request, what is missing and the date the quote or sample advances. |
+| **Client owner and response target** [name, role, backup and agreed turnaround] | Assign every open buyer request one owner, one next action and one due date. Escalate exceptions to the client’s named approver. |
+| **Handoff decision** [review date and criteria for continuing, changing the segment or handing it back] | Review qualified replies, quotes requested or issued, samples requested or advanced, and open items before agreeing what happens next. |
 
 ### Optional continuation
 
