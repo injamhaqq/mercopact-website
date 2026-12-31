@@ -40,6 +40,8 @@
     const quoteSummary = document.querySelector('[data-quote-summary]');
     const generalHeadingText = enquiryHeading.textContent;
     const generalPanelText = panelHeading.textContent;
+    const projectDetails = form.elements.namedItem('product');
+    const generalPlaceholder = projectDetails.placeholder;
     const updateEnquiryContext = () => {
       const isBrief = interest.value === options.brief;
       const isPilot = interest.value === options['development-pilot'];
@@ -50,6 +52,9 @@
       if (isQuote) enquiryHeading.textContent = 'Discuss your open quotes or samples';
       panelHeading.textContent = isBrief || isPilot ? 'Tell us what you sell and who you want to reach' : generalPanelText;
       if (isQuote) panelHeading.textContent = 'Tell us where the conversation stopped';
+      projectDetails.placeholder = isQuote
+        ? 'What did the buyer ask for, and who last replied?'
+        : generalPlaceholder;
       generalEnquiry.hidden = isBrief || isPilot || isQuote;
       if (quoteSummary) quoteSummary.hidden = !isQuote;
       briefSummary.hidden = !isBrief;
