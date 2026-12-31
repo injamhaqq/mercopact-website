@@ -42,8 +42,10 @@ for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  if(width<=1180){const toggle=page.locator('.menu-toggle');ensure(await toggle.isVisible(),'Mobile toggle missing '+width);await toggle.click();ensure(await toggle.getAttribute('aria-expanded')==='true','Menu failed');ensure(await page.locator('#primary-navigation').isVisible(),'Nav not visible');ensure(await page.locator('#primary-navigation a').first().evaluate(link=>link===document.activeElement),'Open mobile navigation must focus the first link');ensure(await page.locator('.header-cta .btn').isVisible(),'CTA not visible');await page.keyboard.press('Escape');ensure(await toggle.getAttribute('aria-expanded')==='false','Escape failed');}else ensure(await page.locator('.site-nav').isVisible(),'Desktop nav missing');
  ensure(!errors.length,'JS error '+width+' '+errors.join(';'));if([320,390,1440].includes(width))await page.screenshot({path:path.join(shots,'homepage-'+width+'.png'),fullPage:true});await ctx.close();
 }
-const paths=['/','/sample-uk-software-partners.html','/packages/','/contact/','/buyer-outreach-sprint/','/services/','/strategic-sourcing/','/commercial-intelligence/','/opportunities/','/managed-export-sales/','/opportunity-recovery/','/buyer-development/','/international-markets/','/about/','/privacy/','/terms/','/research-examples.html','/capabilities.html','/how-we-work/','/trust-and-method.html','/pilot-deliverables.html','/industries/','/sample-eu-us-jute-bags.html','/sample-eu-garments-knitwear.html','/sample-eu-uk-leather-footwear.html','/sample-market-access.html','/sample-uae-packaging.html','/sample-ireland-folding-cartons.html'];
-for(const width of [320,390,1440]){const ctx=await context(width),page=await ctx.newPage();for(const url of paths){const errors=[],listener=e=>errors.push(e.message);page.on('pageerror',listener);await load(page,url);ensure(await page.locator('h1').count()===1,'Exactly one H1 '+url);await layout(page,url+' '+width);ensure(!errors.length,'JS errors '+url+' '+errors.join(';'));page.off('pageerror',listener);if(url==='/pilot-deliverables.html'){ensure(await page.locator('.evidence-card').count()===2,'Sample account cards missing');await page.screenshot({path:path.join(shots,'sample-brief-'+width+'.png'),fullPage:true});}if(url==='/research-examples.html')await page.screenshot({path:path.join(shots,'research-'+width+'.png'),fullPage:true});if(url==='/sample-uk-software-partners.html')await page.screenshot({path:path.join(shots,'software-example-'+width+'.png'),fullPage:true});if(url==='/contact/')await page.screenshot({path:path.join(shots,'contact-'+width+'.png'),fullPage:true});if(url==='/packages/'){const options=page.locator('.pricing-alternatives .pricing-option');
+const paths=['/','/sample-project-scope.html','/sample-uk-software-partners.html','/packages/','/contact/','/buyer-outreach-sprint/','/services/','/strategic-sourcing/','/commercial-intelligence/','/opportunities/','/managed-export-sales/','/opportunity-recovery/','/buyer-development/','/international-markets/','/about/','/privacy/','/terms/','/research-examples.html','/capabilities.html','/how-we-work/','/trust-and-method.html','/pilot-deliverables.html','/industries/','/sample-eu-us-jute-bags.html','/sample-eu-garments-knitwear.html','/sample-eu-uk-leather-footwear.html','/sample-market-access.html','/sample-uae-packaging.html','/sample-ireland-folding-cartons.html'];
+for(const width of [320,390,1440]){const ctx=await context(width),page=await ctx.newPage();for(const url of paths){const errors=[],listener=e=>errors.push(e.message);page.on('pageerror',listener);await load(page,url);ensure(await page.locator('h1').count()===1,'Exactly one H1 '+url);await layout(page,url+' '+width);ensure(!errors.length,'JS errors '+url+' '+errors.join(';'));page.off('pageerror',listener);if(url==='/pilot-deliverables.html'){ensure(await page.locator('.evidence-card').count()===2,'Sample account cards missing');await page.screenshot({path:path.join(shots,'sample-brief-'+width+'.png'),fullPage:true});}if(url==='/research-examples.html')await page.screenshot({path:path.join(shots,'research-'+width+'.png'),fullPage:true});if(url==='/sample-uk-software-partners.html')await page.screenshot({path:path.join(shots,'software-example-'+width+'.png'),fullPage:true});if(url==='/sample-project-scope.html' || url==='/managed-export-sales/'){
+  await page.screenshot({path:path.join(shots,(url.includes('scope')?'sample-scope-':'managed-')+width+'.png'),fullPage:true});
+}if(url==='/contact/')await page.screenshot({path:path.join(shots,'contact-'+width+'.png'),fullPage:true});if(url==='/packages/'){const options=page.locator('.pricing-alternatives .pricing-option');
 ensure(await options.count()===2 && await page.locator('#managed-continuation').isVisible(),'Continuation offers are missing');
 const pricingColors = await page.locator('.pricing-start').evaluate(section=>({
   text: getComputedStyle(section.querySelector('h1')).color,
@@ -85,7 +87,7 @@ const animated=await browser.newContext({viewport:{width:1440,height:900},reduce
 await animated.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
 const motionPage=await animated.newPage();
 await load(motionPage,'/');
-await motionPage.getByRole('link',{name:'See a research example',exact:true}).press('Enter');
+await motionPage.getByRole('link',{name:'See a software partner example',exact:true}).press('Enter');
 ensure(motionPage.url().endsWith('/sample-uk-software-partners.html'),'The research link did not open the new example');
 ensure(await motionPage.getByRole('link',{name:'View the UK vendor application'}).isVisible(),'The vendor example needs a visible source');
 await load(motionPage,'/');
@@ -132,8 +134,23 @@ for (const [service, expected] of [
   await p.waitForURL(url=>url.pathname==='/contact/',{waitUntil:'load'});
   ensure(await p.locator('#package').inputValue()===expected, 'Header selected the wrong service from '+service);
 }
+await load(p,'/managed-export-sales/');
+await p.getByRole('link',{name:'See a sample weekly report',exact:true}).click();
+ensure(new URL(p.url()).hash==='#sample-weekly-report','The monthly example link is broken');
+ensure(await p.locator('#sample-weekly-report li').count()===3,'The monthly report must show all three example decisions');
+const reportDownload=p.waitForEvent('download');
+await p.getByRole('link',{name:'Download the sample weekly report (CSV)'}).click();
+ensure((await reportDownload).suggestedFilename()==='mercopact-weekly-report-example.csv','The monthly report download is incorrect');
+await load(p,'/packages/#pilot');
+await p.getByRole('link',{name:'Open a sample written scope',exact:true}).click();
+await p.waitForURL(url=>url.pathname==='/sample-project-scope.html');
+ensure(await p.getByRole('heading',{name:'Sample Buyer Development Pilot scope',exact:true}).isVisible(),'The shareable scope is missing');
+await load(p,'/opportunity-recovery/');
+await p.locator('main').getByRole('link',{name:'Discuss one stalled enquiry',exact:true}).click();
+await p.waitForURL(url=>url.pathname==='/contact/',{waitUntil:'load'});
+ensure(await p.locator('#package').inputValue()==='Export Quote & Sample Sprint','Stalled-enquiry CTA selected the wrong project');
 await load(p,'/?utm_source=linkedin');
-await p.getByRole('link',{name:'See a research example',exact:true}).click();
+await p.getByRole('link',{name:'See a software partner example',exact:true}).click();
 ensure(new URL(p.url()).searchParams.get('utm_source')==='linkedin','The research link lost its source');
 await p.getByRole('link',{name:'Discuss a partner search',exact:true}).click();
 await p.waitForURL(url=>url.pathname==='/contact/',{waitUntil:'load'});

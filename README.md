@@ -42,7 +42,7 @@ Then open `http://localhost:8000/`.
 
 ## Verification
 
-Run `node scripts/verify-trust-pages.js` for structural, link, metadata and offer checks. The GitHub browser workflow checks all 28 public routes at 320, 390 and 1440 CSS pixels, plus the register, navigation and enquiry journeys. The renderer blocks external requests during tests.
+Run `node scripts/verify-trust-pages.js` for structural, link, metadata and offer checks. The GitHub browser workflow checks all 29 public routes at 320, 390 and 1440 CSS pixels, plus the register, navigation and enquiry journeys. The renderer blocks external requests during tests.
 
 ## Custom domain
 

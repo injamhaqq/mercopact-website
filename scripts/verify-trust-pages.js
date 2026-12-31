@@ -116,6 +116,15 @@ for(const id of ['name','company','email','product','package'])ensure(contact.in
 for(const [slug,label] of [['brief','Buyer Development Brief'],['development-pilot','Buyer Development Pilot'],['outreach-sprint','Buyer Outreach Sprint'],['ongoing','Managed Buyer Development'],['quote-follow-up','Export Quote &amp; Sample Sprint'],['recovery','Export Quote &amp; Sample Sprint'],['specialist','Specialist project']]) {
   ensure(form.includes(slug) && contact.includes('<option>'+label+'</option>'),'Offer preselection mismatch '+slug);
 }
+const sampleScope = read('sample-project-scope.html');
+ensure(sampleScope.includes('Illustrative scope') && sampleScope.includes('20 ranked companies') && (sampleScope.match(/\$1,500/g)||[]).length===2,'Sample scope must match current Pilot terms');
+ensure(sampleScope.includes('href="/contact/?package=development-pilot">Request a Pilot scope'), 'The sample Pilot header must select the Pilot');
+ensure(pricing.includes('href="/sample-project-scope.html"'),'Shareable project scope missing from Pricing');
+ensure(pricing.includes('Choose up to 12 priority accounts') && terms.includes('Ruled-out companies do not count toward the 20'),'Pilot account count needs aligned terms');
+ensure(managed.includes('id="sample-weekly-report"') && managed.includes('href="/assets/examples/mercopact-weekly-report-example.csv"'),'Monthly proof is missing');
+const weekly = read('assets/examples/mercopact-weekly-report-example.csv');
+ensure(weekly.trim().split(/\r?\n/).length===4 && weekly.includes('Example owner,Example due date,Next action'),'Weekly report needs an owner and due date');
+ensure(read('opportunity-recovery/index.html').includes('Discuss one stalled enquiry'),'The stalled-enquiry action is missing');
 const sitemap=read('sitemap.xml'),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const pageLinks = new Map();
 for (const url of urls) {
@@ -134,7 +143,7 @@ for (const pathname of reachable) {
   }
 }
 for (const pathname of pageLinks.keys()) ensure(reachable.has(pathname), 'No visitor link from the homepage to '+pathname);
-ensure(urls.length===28,'Preserve public sitemap routes and include the distributor example');
+ensure(urls.length===29,'Preserve public sitemap routes and include the sample written scope');
 ensure(!urls.some(url => url.includes('global-buyer-pilot') || url.includes('sample-india-packaging')), 'Sitemap must omit migrated or archived URLs');
 ensure(urls.length===new Set(urls).size,'Duplicate sitemap URLs');
 for(const url of urls){const u=new URL(url);ensure(u.hostname==='mercopact.com','Foreign sitemap domain');const mapped = routes.get(u.pathname)||u.pathname.slice(1); ensure(exists(mapped),'Missing sitemap page '+u.pathname);const wrapper=read(mapped); const include=wrapper.match(/include_relative\s+(\S+)/)?.[1];ensure((include?read(include):wrapper).includes('rel="canonical" href="'+url+'"'),'Canonical mismatch '+u.pathname);}
