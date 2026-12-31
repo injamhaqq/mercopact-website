@@ -118,6 +118,7 @@ for(const [slug,label] of [['brief','Buyer Development Brief'],['development-pil
 }
 const sampleScope = read('sample-project-scope.html');
 ensure(sampleScope.includes('Illustrative scope') && sampleScope.includes('20 ranked companies') && (sampleScope.match(/\$1,500/g)||[]).length===2,'Sample scope must match current Pilot terms');
+ensure(sampleScope.includes('href="/contact/?package=development-pilot">Request a Pilot scope'), 'The sample Pilot header must select the Pilot');
 ensure(pricing.includes('href="/sample-project-scope.html"'),'Shareable project scope missing from Pricing');
 ensure(pricing.includes('Choose up to 12 priority accounts') && terms.includes('Ruled-out companies do not count toward the 20'),'Pilot account count needs aligned terms');
 ensure(managed.includes('id="sample-weekly-report"') && managed.includes('href="/assets/examples/mercopact-weekly-report-example.csv"'),'Monthly proof is missing');
