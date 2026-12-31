@@ -227,11 +227,13 @@ ensure(await draft.isVisible(),'WhatsApp draft link missing');
 const wa=new URL(await draft.getAttribute('href'));
 ensure(wa.origin==='https://wa.me' && wa.pathname==='/8801793122369','Wrong WhatsApp destination');
 const message=wa.searchParams.get('text');
+ensure((await p.locator('[data-enquiry-preview]').textContent())===message,'Preview differs from the WhatsApp message');
 ensure(message.includes('Example & Partners') && message.includes('Reusable bags + samples') && message.includes('Buyer Development Brief'),'Draft formatting and URL encoding mismatch');
 ensure(requests.length===0,'Draft preparation sent a network request');
 await p.screenshot({path:path.join(shots,'contact-mobile.png'),fullPage:true});
 await p.locator('#market').fill('Germany');
 ensure(await draft.isHidden() && !await draft.getAttribute('href'),'Edited details leave a stale draft link');
+ensure(await p.locator('[data-enquiry-preview]').isHidden(),'Edited details leave stale preview text');
 await ctx.close();
 console.log('Chromium release checks passed:',count);
 }finally{await browser.close();await new Promise(r=>server.close(r));}

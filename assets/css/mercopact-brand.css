@@ -398,3 +398,15 @@ main :is(.field input, .field textarea, .field select) {
 @media (max-width: 760px) {
   .project-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.enquiry-preview {
+  margin: .75rem 0;
+  padding: 1rem;
+  border-left: 3px solid var(--mp-teal);
+  background: var(--mp-ivory);
+  color: var(--mp-navy);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#choose-a-project { scroll-margin-top: 6.5rem; }

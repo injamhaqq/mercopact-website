@@ -71,6 +71,7 @@
 
   const draftLink = document.querySelector('#whatsapp-draft');
   const status = form.querySelector('.form-status');
+  const preview = form.querySelector('[data-enquiry-preview]');
   const inputs = [
     ['name', 'Your name', 'Enter your name.'],
     ['company', 'Company name', 'Enter your company name.'],
@@ -85,6 +86,8 @@
   }));
 
   function clearDraft() {
+    preview.textContent = '';
+    preview.hidden = true;
     draftLink.hidden = true;
     draftLink.removeAttribute('href');
     status.textContent = '';
@@ -143,7 +146,10 @@
     if (interest.value) lines.push('Interested in: ' + interest.value);
 
     try {
-      draftLink.href = 'https://wa.me/8801793122369?text=' + encodeURIComponent(lines.join('\n'));
+      const message = lines.join('\n');
+      draftLink.href = 'https://wa.me/8801793122369?text=' + encodeURIComponent(message);
+      preview.textContent = message;
+      preview.hidden = false;
       draftLink.hidden = false;
       status.textContent = 'Your draft is ready. Open WhatsApp and press Send when you’re ready.';
       draftLink.focus();
