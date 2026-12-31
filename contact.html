@@ -30,7 +30,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://mercopact.com/#organization","name":"MERCOPACT","url":"https://mercopact.com/","logo":"https://mercopact.com/assets/images/logo/mercopact-primary-lockup-v7.png","description":"International B2B buyer research, distributor development and approved sales outreach."}</script>
   <link rel="stylesheet" href="/assets/css/trust-conversion-v1.css?v=20261022-v4">
 <link rel="stylesheet" href="/assets/css/managed-launch.css?v=20261120-proof">
-  <link rel="stylesheet" href="/assets/css/mercopact-brand.css?v=20261231-buyer-journey">
+  <link rel="stylesheet" href="/assets/css/mercopact-brand.css?v=20261231-release">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -48,7 +48,7 @@
 <div class="brief-enquiry-summary" data-brief-summary hidden>
   <p class="brief-enquiry-price">$600 USD <span>· One product · One target country</span></p>
   <ol>
-    <li>Send your product and target country. A website link is optional.</li>
+    <li>Tell us what you sell and which country you want to reach.</li>
     <li>We’ll review the fit and confirm the scope before invoicing. You can agree the scope by message.</li>
     <li>Get 12 ranked accounts within seven business days from cleared payment and receipt of the agreed inputs.</li>
   </ol>
@@ -59,7 +59,7 @@
   <ol>
     <li>Share your product and target country for a fit review and written scope.</li>
     <li>Pay $1,500 at kickoff and $1,500 when you receive the 20-account shortlist, outreach plan and draft messages.</li>
-    <li>The 21-day outreach phase covers 12 priority accounts and starts after approval, cleared payment and agreed access. You keep eight reserve accounts.</li>
+    <li>The 21-day outreach phase covers up to 12 priority accounts and starts after approval, cleared payment and agreed access. You keep eight reserve accounts.</li>
   </ol>
   <p><a href="/packages/#pilot">Review the Pilot scope</a></p>
 </div>
@@ -68,26 +68,29 @@
   <p>Tell us your product, your approximate number of open enquiries and where one conversation stopped. The standard sprint reviews up to 10 enquiries and includes up to six approved follow-ups over 10 business days after upfront payment, records and access.</p>
   <p><a href="/packages/#quote-follow-up">See the Sprint scope and a sample enquiry</a></p>
 </div>
-<p>If Injam contacted you by email or LinkedIn, you can reply in that conversation. You can also <a href="https://www.linkedin.com/in/injamhaq/">contact Injam Haq on LinkedIn</a>.</p>
+<p>Email <a href="mailto:hello@mercopact.com">hello@mercopact.com</a> or <a href="https://www.linkedin.com/in/injamhaq/">contact Injam Haq on LinkedIn</a>.</p>
 <div class="actions"><a class="btn btn-dark" href="https://cal.com/injamhaq/mercopact">Book a 20-minute call</a> <a class="btn btn-outline" href="https://wa.me/8801793122369">Message on WhatsApp</a></div>
 </div></section>
-<section class="section bg-paper contact-panel"><div class="container copy-flow"><h2 data-enquiry-panel-heading>Prepare an enquiry</h2>
+<section class="section bg-paper contact-panel"><div class="container copy-flow"><h2 data-enquiry-panel-heading>Tell us about your project</h2>
 <form class="section-form" id="enquiry-form" tabindex="-1">
   <div class="form-grid">
     <div class="field full"><label for="package">What are you interested in? <span>(optional)</span></label><select id="package" name="package"><option value="">Help me choose</option><option>Buyer Development Pilot</option><option>Buyer Development Brief</option><option>Buyer Outreach Sprint</option><option>Managed Buyer Development</option><option>Export Quote &amp; Sample Sprint</option><option>Specialist project</option></select></div>
     <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="100" required aria-describedby="name-error"><span class="form-error" id="name-error"></span></div>
     <div class="field"><label for="company">Company name</label><input id="company" name="company" autocomplete="organization" maxlength="150" required aria-describedby="company-error"><span class="form-error" id="company-error"></span></div>
-    <div class="field full"><label for="website">Company website <span>(optional)</span></label><input id="website" name="website" type="url" autocomplete="url" placeholder="https://" maxlength="240" aria-describedby="website-error"><span class="form-error" id="website-error"></span></div>
-    <div class="field"><label for="product">What do you sell, and where do you need help?</label><textarea id="product" name="product" placeholder="e.g. We sell warehouse software and need resellers" maxlength="500" required aria-describedby="product-error"></textarea><span class="form-error" id="product-error"></span></div>
-    <div class="field"><label for="market">Target country <span data-market-optional>(optional)</span></label><input id="market" name="market" placeholder="e.g. United Kingdom" maxlength="100" aria-describedby="market-error"><span class="form-error" id="market-error"></span></div>
+    <div class="field full"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-error"><span class="form-error" id="email-error"></span></div>
+    <div class="field full"><label for="product">What do you sell, and where do you need help?</label><textarea id="product" name="product" placeholder="Include your target country if you have one in mind." maxlength="700" required aria-describedby="product-error"></textarea><span class="form-error" id="product-error"></span></div>
   </div>
-  <p>Preview your message, then open WhatsApp and press Send to reach Injam. Share confidential documents only through a channel agreed with us. <a href="/privacy/">Read our privacy notice</a></p>
-  <button class="btn btn-dark" type="submit" data-prepare disabled>Preview my enquiry</button>
+  <p>This prepares a message. Open it in email or WhatsApp and press Send. Share confidential material through a channel we agree on. <a href="/privacy/">Privacy notice</a></p>
+  <button class="btn btn-dark" type="submit" data-prepare disabled>Prepare my enquiry</button>
   <p class="form-status" role="status"></p>
-          <pre class="enquiry-preview" data-enquiry-preview aria-label="Your enquiry message" hidden></pre>
-  <div class="actions"><a class="btn btn-outline" id="whatsapp-draft" hidden>Continue in WhatsApp</a></div>
+  <pre class="enquiry-preview" data-enquiry-preview aria-label="Your enquiry message" hidden></pre>
+  <div class="actions">
+    <a class="btn btn-dark" id="email-draft" hidden>Open in email</a>
+    <a class="btn btn-outline" id="whatsapp-draft" hidden>Open in WhatsApp</a>
+    <button type="button" class="btn btn-outline" id="copy-draft" hidden>Copy message</button>
+  </div>
 </form>
-<noscript><p>To send an enquiry, <a href="https://wa.me/8801793122369">message us directly on WhatsApp</a> or <a href="https://cal.com/injamhaq/mercopact">book a 20-minute call</a>.</p></noscript></div></section>
+<noscript><p>To send an enquiry, <a href="mailto:hello@mercopact.com">email hello@mercopact.com</a> or <a href="https://wa.me/8801793122369">message us on WhatsApp</a>.</p></noscript></div></section>
 </main>
 <footer class="site-footer">
   <div class="container footer-top">
@@ -101,7 +104,7 @@
     </div>
     <div>
       <div class="footer-label">Contact</div>
-      <div class="footer-links"><a href="https://wa.me/8801793122369">Message on WhatsApp</a><a href="https://cal.com/injamhaq/mercopact">Book a 20-minute call</a></div>
+      <div class="footer-links"><a href="mailto:hello@mercopact.com">hello@mercopact.com</a><a href="https://wa.me/8801793122369">Message on WhatsApp</a><a href="https://cal.com/injamhaq/mercopact">Book a 20-minute call</a></div>
     </div>
   </div>
   <div class="container footer-bottom">
@@ -109,7 +112,7 @@
     <div class="footer-legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
   </div>
 </footer>
-<script src="/assets/js/main.js?v=20261120" defer></script>
-<script src="/assets/js/forms.js?v=20261231" defer></script>
+<script src="/assets/js/main.js?v=20261231-journey" defer></script>
+<script src="/assets/js/forms.js?v=20261231-email" defer></script>
 </body>
 </html>

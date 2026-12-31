@@ -19,27 +19,17 @@
     mandate: 'Specialist project'
   };
   const interest = form.elements.namedItem('package');
-  const option = new URLSearchParams(location.search).get('package');
+  const pageUrl = new URL(location.href);
+  const option = pageUrl.searchParams.get('package');
   if (Object.hasOwn(options, option)) interest.value = options[option];
 
-  const market = form.elements.namedItem('market');
-  const product = form.elements.namedItem('product');
-  const optionalMarket = form.querySelector('[data-market-optional]');
-  const productHint = product.placeholder;
-
-  function updateScopeFields() {
-    const hasOpenQuotes = interest.value === options['quote-follow-up'];
-    const needsCountry = [options.brief, options['development-pilot'], options['outreach-sprint']].includes(interest.value);
-    market.required = needsCountry;
-    if (optionalMarket) optionalMarket.hidden = needsCountry;
-    product.placeholder = hasOpenQuotes ? 'e.g. Printed cartons, six open quotes, one revised price pending' : productHint;
-    if (!needsCountry && !market.value.trim()) {
-      market.removeAttribute('aria-invalid');
-      document.getElementById('market-error').textContent = '';
-    }
-  }
-  updateScopeFields();
-  interest.addEventListener('change', updateScopeFields);
+  interest.addEventListener('change', () => {
+    const url = new URL(location.href);
+    const slug = Object.keys(options).find(key => options[key] === interest.value);
+    if (slug) url.searchParams.set('package', slug);
+    else url.searchParams.delete('package');
+    history.replaceState(history.state, '', url);
+  });
 
   const enquiryHeading = document.querySelector('[data-enquiry-heading]');
   if (enquiryHeading) {
@@ -58,7 +48,7 @@
       if (isPilot) enquiryHeading.textContent = 'Request a Buyer Development Pilot scope';
       if (isBrief) enquiryHeading.textContent = 'Check fit for your product';
       if (isQuote) enquiryHeading.textContent = 'Discuss your open quotes or samples';
-      panelHeading.textContent = isBrief || isPilot ? 'Tell us what you sell' : generalPanelText;
+      panelHeading.textContent = isBrief || isPilot ? 'Tell us what you sell and who you want to reach' : generalPanelText;
       if (isQuote) panelHeading.textContent = 'Tell us where the conversation stopped';
       generalEnquiry.hidden = isBrief || isPilot || isQuote;
       if (quoteSummary) quoteSummary.hidden = !isQuote;
@@ -69,15 +59,16 @@
     interest.addEventListener('change', updateEnquiryContext);
   }
 
-  const draftLink = document.querySelector('#whatsapp-draft');
+  const emailDraft = document.querySelector('#email-draft');
+  const whatsappDraft = document.querySelector('#whatsapp-draft');
+  const copyButton = document.querySelector('#copy-draft');
   const status = form.querySelector('.form-status');
   const preview = form.querySelector('[data-enquiry-preview]');
   const inputs = [
-    ['name', 'Your name', 'Enter your name.'],
-    ['company', 'Company name', 'Enter your company name.'],
-    ['website', 'Company website', 'Enter a valid website address, including https://, or leave the field blank.'],
-    ['product', 'Offer and sales goal', 'Tell us what you sell and where you need help.'],
-    ['market', 'Target country', 'Enter your target country.']
+    ['name', 'Name', 'Enter your name.'],
+    ['company', 'Company', 'Enter your company name.'],
+    ['email', 'Work email', 'Enter a valid work email address.'],
+    ['product', 'Sales goal', 'Tell us what you sell and where you need help.']
   ].map(([id, label, error]) => ({
     field: form.elements.namedItem(id),
     feedback: document.getElementById(id + '-error'),
@@ -88,26 +79,16 @@
   function clearDraft() {
     preview.textContent = '';
     preview.hidden = true;
-    draftLink.hidden = true;
-    draftLink.removeAttribute('href');
+    for (const link of [emailDraft, whatsappDraft]) {
+      link.hidden = true;
+      link.removeAttribute('href');
+    }
+    copyButton.hidden = true;
     status.textContent = '';
   }
 
-  interest.addEventListener('change', clearDraft);
-  for (const link of document.querySelectorAll('[data-enquiry-package]')) {
-    link.addEventListener('click', () => {
-      const offer = link.dataset.enquiryPackage;
-      if (!Object.hasOwn(options, offer)) return;
-      interest.value = options[offer];
-      interest.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-  }
-
   function valid(field) {
-    const value = field.value.trim();
-    if (field.required && !value) return false;
-    if (field.type === 'url' && value && !/^https?:\/\/[^/\s]+/i.test(value)) return false;
-    return field.validity.valid;
+    return Boolean(field.value.trim()) && field.validity.valid;
   }
 
   form.addEventListener('input', event => {
@@ -116,6 +97,16 @@
     if (row && valid(row.field)) {
       row.field.removeAttribute('aria-invalid');
       row.feedback.textContent = '';
+    }
+  });
+  interest.addEventListener('change', clearDraft);
+
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(preview.textContent);
+      status.textContent = 'Message copied. Paste it into your email or chat, then send it.';
+    } catch {
+      status.textContent = 'Select the message above to copy it.';
     }
   });
 
@@ -138,24 +129,26 @@
       return;
     }
 
-    const lines = ['Hello MERCOPACT, I’d like to discuss an enquiry.', ''];
+    const lines = ['Hello MERCOPACT, I’d like to discuss a project.', ''];
     for (const { field, label } of inputs) {
-      const value = field.value.trim();
-      if (value) lines.push(label + ': ' + value);
+      lines.push(label + ': ' + field.value.trim());
     }
     if (interest.value) lines.push('Interested in: ' + interest.value);
+    const source = pageUrl.searchParams.get('utm_source');
+    if (source && /^[a-zA-Z0-9 _.-]{1,80}$/.test(source)) lines.push('Enquiry source: ' + source);
 
-    try {
-      const message = lines.join('\n');
-      draftLink.href = 'https://wa.me/8801793122369?text=' + encodeURIComponent(message);
-      preview.textContent = message;
-      preview.hidden = false;
-      draftLink.hidden = false;
-      status.textContent = 'Your draft is ready. Open WhatsApp and press Send when you’re ready.';
-      draftLink.focus();
-    } catch {
-      status.textContent = 'We couldn’t prepare your draft. Your details are still here. You can message us directly on WhatsApp or book a call.';
-    }
+    const message = lines.join('\n').toWellFormed();
+    // Encode email bodies with CRLF per the mailto URI specification.
+    const encodedEmail = encodeURIComponent(message.replace(/\r?\n/g, '\r\n'));
+    emailDraft.href = 'mailto:hello@mercopact.com?subject=MERCOPACT%20project%20enquiry&body=' + encodedEmail;
+    whatsappDraft.href = 'https://wa.me/8801793122369?text=' + encodeURIComponent(message);
+    preview.textContent = message;
+    preview.hidden = false;
+    emailDraft.hidden = false;
+    whatsappDraft.hidden = false;
+    copyButton.hidden = false;
+    status.textContent = 'Your draft is ready. Open it in email or WhatsApp and press Send.';
+    emailDraft.focus();
   });
 
   form.noValidate = true;

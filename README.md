@@ -42,7 +42,7 @@ Then open `http://localhost:8000/`.
 
 ## Verification
 
-Run `node scripts/verify-trust-pages.js` for structural, link, metadata and offer checks. The GitHub browser workflow checks all 27 public routes at 320, 390 and 1440 CSS pixels, plus the register, navigation and enquiry journeys. The renderer blocks external requests during tests.
+Run `node scripts/verify-trust-pages.js` for structural, link, metadata and offer checks. The GitHub browser workflow checks all 28 public routes at 320, 390 and 1440 CSS pixels, plus the register, navigation and enquiry journeys. The renderer blocks external requests during tests.
 
 ## Custom domain
 
@@ -56,7 +56,7 @@ No rebuild is required when deploying the supplied files.
 
 ## Contact-form setup
 
-The enquiry form prepares a WhatsApp draft in the visitor’s browser. It has no submission endpoint. The visitor opens the draft in WhatsApp and sends it there. The page also offers direct WhatsApp and Cal.com links, including when JavaScript is disabled. Public email and website analytics are disabled in this release. Verify mailbox receipt and update the privacy notice before introducing a new service that receives enquiry data or analytics.
+The shared enquiry builder lives on Contact. Pricing and service links preselect the offer there. The builder creates email and WhatsApp drafts locally. Visitors can open a draft or copy it and send it themselves. Email, WhatsApp and booking links also work without JavaScript. GitHub Pages serves static files, so direct form delivery requires a separately configured receiver with tested receipt and error handling. No analytics script is installed.
 
 ## Replacing photography
 

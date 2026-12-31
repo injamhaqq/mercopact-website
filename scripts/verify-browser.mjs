@@ -19,7 +19,7 @@ async function layout(page,label){const size=await page.evaluate(()=>({scroll:do
 try{
 for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  const ctx=await context(width),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find buyers and distributors abroad.'),'Current hero missing');
+ await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find international buyers, distributors and sales partners.'),'Current hero missing');
  await layout(page,'home '+width);
  const entry=await page.locator('.home-entry').evaluate(el=>({
   bg:getComputedStyle(el).backgroundColor,
@@ -39,17 +39,20 @@ for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  ensure(hero.columns===(width<=760?1:2),'Homepage hero columns overlap '+width);
  ensure(hero.cta<840,'Homepage primary action below the first viewport at '+width);
  if([390,1440].includes(width))await page.screenshot({path:path.join(shots,'home-first-screen-'+width+'.png')});
- if(width<=1180){const toggle=page.locator('.menu-toggle');ensure(await toggle.isVisible(),'Mobile toggle missing '+width);await toggle.click();ensure(await toggle.getAttribute('aria-expanded')==='true','Menu failed');ensure(await page.locator('#primary-navigation').isVisible(),'Nav not visible');ensure(await page.locator('.header-cta .btn').isVisible(),'CTA not visible');await page.keyboard.press('Escape');ensure(await toggle.getAttribute('aria-expanded')==='false','Escape failed');}else ensure(await page.locator('.site-nav').isVisible(),'Desktop nav missing');
+ if(width<=1180){const toggle=page.locator('.menu-toggle');ensure(await toggle.isVisible(),'Mobile toggle missing '+width);await toggle.click();ensure(await toggle.getAttribute('aria-expanded')==='true','Menu failed');ensure(await page.locator('#primary-navigation').isVisible(),'Nav not visible');ensure(await page.locator('#primary-navigation a').first().evaluate(link=>link===document.activeElement),'Open mobile navigation must focus the first link');ensure(await page.locator('.header-cta .btn').isVisible(),'CTA not visible');await page.keyboard.press('Escape');ensure(await toggle.getAttribute('aria-expanded')==='false','Escape failed');}else ensure(await page.locator('.site-nav').isVisible(),'Desktop nav missing');
  ensure(!errors.length,'JS error '+width+' '+errors.join(';'));if([320,390,1440].includes(width))await page.screenshot({path:path.join(shots,'homepage-'+width+'.png'),fullPage:true});await ctx.close();
 }
-const paths=['/','/packages/','/contact/','/buyer-outreach-sprint/','/services/','/strategic-sourcing/','/commercial-intelligence/','/opportunities/','/managed-export-sales/','/opportunity-recovery/','/buyer-development/','/international-markets/','/about/','/privacy/','/terms/','/research-examples.html','/capabilities.html','/how-we-work/','/trust-and-method.html','/pilot-deliverables.html','/industries/','/sample-eu-us-jute-bags.html','/sample-eu-garments-knitwear.html','/sample-eu-uk-leather-footwear.html','/sample-market-access.html','/sample-uae-packaging.html','/sample-ireland-folding-cartons.html'];
-for(const width of [320,390,1440]){const ctx=await context(width),page=await ctx.newPage();for(const url of paths){const errors=[],listener=e=>errors.push(e.message);page.on('pageerror',listener);await load(page,url);ensure(await page.locator('h1').count()===1,'Exactly one H1 '+url);await layout(page,url+' '+width);ensure(!errors.length,'JS errors '+url+' '+errors.join(';'));page.off('pageerror',listener);if(url==='/pilot-deliverables.html'){ensure(await page.locator('.evidence-card').count()===2,'Sample account cards missing');await page.screenshot({path:path.join(shots,'sample-brief-'+width+'.png'),fullPage:true});}if(url==='/research-examples.html')await page.screenshot({path:path.join(shots,'research-'+width+'.png'),fullPage:true});if(url==='/contact/')await page.screenshot({path:path.join(shots,'contact-'+width+'.png'),fullPage:true});if(url==='/packages/'){const options=page.locator('.pricing-alternatives .pricing-option');
-ensure(await options.count()===2 && await page.locator('#managed-continuation').isVisible(),'Monthly support should be visible beside the Pilot and the two smaller offers');
-ensure(await page.locator('.pricing-routes a[href="#pilot-scope"]').isVisible() && await page.locator('.pricing-routes a[href="#quote-follow-up"]').isVisible(),'Both buying situations must be visible');
+const paths=['/','/sample-uk-software-partners.html','/packages/','/contact/','/buyer-outreach-sprint/','/services/','/strategic-sourcing/','/commercial-intelligence/','/opportunities/','/managed-export-sales/','/opportunity-recovery/','/buyer-development/','/international-markets/','/about/','/privacy/','/terms/','/research-examples.html','/capabilities.html','/how-we-work/','/trust-and-method.html','/pilot-deliverables.html','/industries/','/sample-eu-us-jute-bags.html','/sample-eu-garments-knitwear.html','/sample-eu-uk-leather-footwear.html','/sample-market-access.html','/sample-uae-packaging.html','/sample-ireland-folding-cartons.html'];
+for(const width of [320,390,1440]){const ctx=await context(width),page=await ctx.newPage();for(const url of paths){const errors=[],listener=e=>errors.push(e.message);page.on('pageerror',listener);await load(page,url);ensure(await page.locator('h1').count()===1,'Exactly one H1 '+url);await layout(page,url+' '+width);ensure(!errors.length,'JS errors '+url+' '+errors.join(';'));page.off('pageerror',listener);if(url==='/pilot-deliverables.html'){ensure(await page.locator('.evidence-card').count()===2,'Sample account cards missing');await page.screenshot({path:path.join(shots,'sample-brief-'+width+'.png'),fullPage:true});}if(url==='/research-examples.html')await page.screenshot({path:path.join(shots,'research-'+width+'.png'),fullPage:true});if(url==='/sample-uk-software-partners.html')await page.screenshot({path:path.join(shots,'software-example-'+width+'.png'),fullPage:true});if(url==='/contact/')await page.screenshot({path:path.join(shots,'contact-'+width+'.png'),fullPage:true});if(url==='/packages/'){const options=page.locator('.pricing-alternatives .pricing-option');
+ensure(await options.count()===2 && await page.locator('#managed-continuation').isVisible(),'Continuation offers are missing');
+const startingOffers = page.locator('.starting-offers a');
+ensure(await startingOffers.count()===3,'All three offers must appear together');
+for (const price of ['$3,000','$1,250','$600']) {
+  const bounds = await startingOffers.filter({ hasText: price }).boundingBox();
+  ensure(bounds && bounds.y + bounds.height < 840, 'Starting price below the first viewport: '+price);
+}
 const pilotAction=page.locator('.pilot-price-panel .btn-dark');
-ensure(await pilotAction.getAttribute('href')==='#request-scope','Primary pricing action must stay on the pricing page');
-const pilotActionBounds=await pilotAction.boundingBox();
-ensure(pilotActionBounds && pilotActionBounds.y+pilotActionBounds.height<840,'Primary Pilot action below the first viewport');
+ensure(await pilotAction.getAttribute('href')==='/contact/?package=development-pilot','Pilot must use the shared contact form');
 await page.screenshot({path:path.join(shots,'pricing-first-screen-'+width+'.png')});
 const paymentStages=await page.locator('.pilot-price-panel .pilot-milestones dt').allTextContents();
 ensure(paymentStages.length===2 && paymentStages[0].includes('$1,500 at kickoff') && paymentStages[1].includes('$1,500 at shortlist delivery'),'Pilot must show both payment milestones with its price');
@@ -77,10 +80,10 @@ const animated=await browser.newContext({viewport:{width:1440,height:900},reduce
 await animated.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
 const motionPage=await animated.newPage();
 await load(motionPage,'/');
-await motionPage.getByRole('link',{name:'Preview the buyer register'}).press('Enter');
-ensure(motionPage.url().endsWith('#buyer-register'),'Preview link did not open the register');
-await motionPage.getByRole('link',{name:'See what we would check'}).press('Enter');
-ensure(motionPage.url().endsWith('#buyer-method'),'Register did not lead to the buyer walkthrough');
+await motionPage.getByRole('link',{name:'See a research example',exact:true}).press('Enter');
+ensure(motionPage.url().endsWith('/sample-uk-software-partners.html'),'The research link did not open the new example');
+ensure(await motionPage.getByRole('link',{name:'View the UK vendor application'}).isVisible(),'The vendor example needs a visible source');
+await load(motionPage,'/');
 await motionPage.getByText('Check what the listing leaves open',{exact:true}).press('Enter');
 ensure(await motionPage.getByText(/who makes the decision/).isVisible(),'Evidence interaction is not keyboard accessible');
 await animated.close();
@@ -96,11 +99,11 @@ await load(np,'/');
 await np.getByRole('link',{name:'See how we handle a quote request'}).click();
 ensure(np.url().endsWith('#pilot-example') && await np.locator('#pilot-example-label').isVisible(),'Quote handoff link must open the labeled fictional example without JavaScript');
 await load(np,'/packages/');
-await np.locator('.pricing-routes a[href="#quote-follow-up"]').click();
+await np.locator('.starting-offers a[href="#quote-follow-up"]').click();
 ensure(np.url().endsWith('#quote-follow-up') && await np.locator('#quote-follow-up h2').isVisible(),'Quote follow-up needs a working no-JS route');
 await np.locator('.pilot-price-panel .btn-dark').click();
-ensure(np.url().endsWith('#request-scope'),'No-JS pricing jump missing');
-ensure(await np.locator('#request-scope noscript a').isVisible(),'No-JS pricing enquiry fallback missing');
+ensure(np.url().endsWith('/contact/?package=development-pilot'),'The no-JS Pilot link did not reach Contact');
+ensure(await np.locator('noscript a[href="mailto:hello@mercopact.com"]').isVisible(),'No-JS email link missing');
 await nojs.close();
 const ctx=await context(390),p=await ctx.newPage();
 for (const url of ['/global-buyer-pilot.html', '/global-buyer-pilot/']) {
@@ -125,16 +128,16 @@ for (const [service, expected] of [
   ensure(await p.locator('#package').inputValue()===expected, 'Header selected the wrong service from '+service);
 }
 await load(p,'/?utm_source=linkedin');
-await p.locator('.home-close').getByRole('link',{name:'Request a Pilot scope'}).click();
-await p.waitForURL(url=>url.pathname==='/packages/' && url.hash==='#request-scope',{waitUntil:'load'});
-ensure(await p.locator('#package').inputValue()==='Buyer Development Pilot' && p.url().includes('utm_source=linkedin'), 'Campaign Pilot enquiry lost its offer or source');
+await p.getByRole('link',{name:'See a research example',exact:true}).click();
+ensure(new URL(p.url()).searchParams.get('utm_source')==='linkedin','The research link lost its source');
+await p.getByRole('link',{name:'Discuss a partner search',exact:true}).click();
+ensure(await p.locator('#package').inputValue()==='Specialist project' && new URL(p.url()).searchParams.get('utm_source')==='linkedin','Research enquiry lost its offer or source');
 for(const [slug,label] of [['brief','Buyer Development Brief'],['development-pilot','Buyer Development Pilot'],['outreach-sprint','Buyer Outreach Sprint'],['ongoing','Managed Buyer Development'],['quote-follow-up','Export Quote & Sample Sprint'],['recovery','Export Quote & Sample Sprint'],['specialist','Specialist project'],['sprint','Export Quote & Sample Sprint'],['pilot','Buyer Development Brief'],['mandate','Specialist project'],['market-proof','Buyer Development Brief'],['international-pilot','Buyer Development Brief'],['buyer-development','Buyer Development Brief'],['growth-desk','Managed Buyer Development']]) {
   await load(p,'/contact/?package='+slug);
   ensure(await p.locator('#package').inputValue()===label,'Wrong enquiry preselection '+slug);
 }
 await load(p,'/contact/?package=quote-follow-up');
 ensure(await p.locator('[data-quote-summary]').isVisible(),'Open-quote enquiry did not explain the selected service');
-ensure(!await p.locator('#market').evaluate(field=>field.required),'Open quote enquiry requires a new target market');
 await load(p,'/contact/?package=brief');
 ensure((await p.locator('h1').innerText())==='Check fit for your product','Brief request heading missing');
 ensure(await p.locator('[data-brief-summary]').isVisible(),'Brief request summary missing');
@@ -147,56 +150,25 @@ ensure(await p.locator('[data-brief-summary]').isVisible(),'Brief context did no
 await load(p,'/contact/?package=outreach-sprint');
 ensure(await p.locator('[data-brief-summary]').isHidden(),'Brief context shown for another service');
 await load(p,'/packages/');
-const pricingMenu=p.locator('.menu-toggle');
-await pricingMenu.click();
-await p.locator('.header-cta a').click();
-ensure(await pricingMenu.getAttribute('aria-expanded')==='false','Mobile menu covered the inline enquiry');
-ensure(p.url().endsWith('/packages/#request-scope'),'Header enquiry left pricing');
 await p.getByRole('link',{name:'See a sample buyer record',exact:true}).click();
 ensure(p.url().endsWith('/packages/#sample-buyer-record'),'Sample did not stay on pricing');
-const sample = p.getByRole('link',{name:'Download the sample buyer register (CSV)'});
 const downloadPromise = p.waitForEvent('download');
-await sample.click();
-const download = await downloadPromise;
-ensure(download.suggestedFilename()==='mercopact-ireland-carton-register.csv','Wrong sample downloaded');
-const walkthrough=p.locator('#sample-walkthrough');
+await p.getByRole('link',{name:'Download the sample buyer register (CSV)'}).click();
+ensure((await downloadPromise).suggestedFilename()==='mercopact-ireland-carton-register.csv','Wrong sample downloaded');
+const walkthrough = p.locator('#sample-walkthrough');
 await walkthrough.locator('summary').press('Enter');
 ensure(await walkthrough.locator('blockquote').isVisible(),'Sample outreach draft is inaccessible');
 ensure((await walkthrough.innerText()).includes('illustrative draft and was never sent'),'Sample draft is missing its label');
-
 for (const [offer,label] of [['development-pilot','Buyer Development Pilot'],['brief','Buyer Development Brief'],['outreach-sprint','Buyer Outreach Sprint'],['ongoing','Managed Buyer Development'],['quote-follow-up','Export Quote & Sample Sprint'],['specialist','Specialist project']]) {
-  const links=p.locator('main [data-enquiry-package="'+offer+'"]');
-  ensure(await links.count()>0,'Missing enquiry action for '+offer);
-  for (const link of await links.all()) {
-    const option=link.locator('xpath=ancestor::details');
-    if(await option.count() && !await link.isVisible()) await option.locator('summary').press('Enter');
-    await link.click();
-    ensure(p.url().endsWith('/packages/#request-scope'),'Enquiry left pricing for '+offer);
-    ensure(await p.locator('#package').inputValue()===label,'Pricing selected the wrong offer '+offer);
-    ensure(await p.locator('#market').evaluate(field=>field.required)===(['development-pilot','brief','outreach-sprint'].includes(offer)),'Wrong market requirement for '+offer);
-  }
-  if (offer==='quote-follow-up') {
-    await pricingMenu.click();
-    await p.locator('.header-cta a').click();
-    ensure(await p.locator('#package').inputValue()===label,'The general scope link overwrote the quote enquiry');
-  }
+  await load(p,'/packages/');
+  const link=p.locator('main [data-enquiry-package="'+offer+'"]').first();
+  ensure(await link.count()===1,'Missing enquiry action for '+offer);
+  const option=link.locator('xpath=ancestor::details');
+  if(await option.count() && !await link.isVisible()) await option.locator('summary').press('Enter');
+  await link.click();
+  ensure(new URL(p.url()).pathname==='/contact/','Enquiry did not reach the shared Contact page for '+offer);
+  ensure(await p.locator('#package').inputValue()===label,'Pricing selected the wrong offer '+offer);
 }
-const pricingRequests=[];
-p.on('request',request=>pricingRequests.push(request.url()));
-await p.screenshot({path:path.join(shots,'pricing-enquiry-390.png')});
-await p.locator('#name').fill('Synthetic Pricing QA');
-await p.locator('#company').fill('Example Supply Co');
-await p.locator('#product').fill('Reusable bags');
-await p.locator('#market').fill('United Kingdom');
-await p.getByRole('button',{name:'Preview my enquiry'}).click();
-const pricingDraft=p.locator('#whatsapp-draft');
-ensure(await pricingDraft.isVisible(),'Inline draft link missing');
-ensure(new URL(await pricingDraft.getAttribute('href')).searchParams.get('text').includes('Specialist project'),'Inline draft omitted the selected offer');
-ensure(pricingRequests.length===0,'Inline draft preparation sent a network request');
-await p.locator('main [data-enquiry-package="brief"]').click();
-ensure(await pricingDraft.isHidden() && !await pricingDraft.getAttribute('href'),'Changing offers left a stale inline draft');
-ensure(await p.locator('#company').inputValue()==='Example Supply Co','Changing offers lost the prospect’s inputs');
-
 await load(p,'/contact/?package=development-pilot');
 await p.locator('[data-pilot-summary]').waitFor({state:'visible'});
 ensure((await p.locator('h1').innerText())==='Request a Buyer Development Pilot scope','Pilot heading missing');
@@ -206,34 +178,39 @@ ensure(await p.locator('[data-brief-summary]').isHidden(),'Brief summary shown a
 await p.locator('#package').selectOption({label:'Buyer Development Brief'});
 ensure(await p.locator('[data-pilot-summary]').isHidden(),'Pilot summary stayed visible after switching to Brief');
 ensure(await p.locator('[data-brief-summary]').isVisible(),'Brief summary was not restored');
-await load(p,'/contact/?package=brief');
+await load(p,'/contact/?package=brief&utm_source=linkedin');
+await p.locator('#package').selectOption({label:'Buyer Development Pilot'});
+await p.reload();
+ensure(await p.locator('#package').inputValue()==='Buyer Development Pilot','Reload lost the selected offer');
 const requests=[];
 p.on('request',request=>requests.push(request.url()));
-await p.locator('button[type="submit"]').click();
-ensure((await p.locator('#name-error').innerText()) === 'Enter your name.','Required errors missing');
+const prepare = p.getByRole('button',{name:'Prepare my enquiry'});
+await prepare.click();
+ensure((await p.locator('#name-error').innerText())==='Enter your name.','Required errors missing');
 ensure(await p.locator('#name').evaluate(el=>el===document.activeElement),'First invalid control must receive focus');
 await p.locator('#name').fill('Synthetic Browser QA');
 await p.locator('#company').fill('Example & Partners');
-await p.locator('#website').fill('ftp://example.com');
-await p.locator('#product').fill('Reusable bags + samples');
-await p.locator('#market').fill('United Kingdom');
-await p.locator('button[type="submit"]').click();
-ensure((await p.locator('#website-error').innerText()).includes('Enter a valid website address'),'Invalid website accepted');
-await p.locator('#website').fill('https://example.com/catalogue?q=product');
-await p.locator('#market').press('Enter');
-ensure((await p.locator('.form-status').innerText()) === 'Your draft is ready. Open WhatsApp and press Send when you’re ready.','Missing draft-only status');
-const draft=p.locator('#whatsapp-draft');
-ensure(await draft.isVisible(),'WhatsApp draft link missing');
-const wa=new URL(await draft.getAttribute('href'));
+await p.locator('#email').fill('invalid-address');
+await p.locator('#product').fill('Reusable bags + samples in the United Kingdom');
+await prepare.click();
+ensure((await p.locator('#email-error').innerText())==='Enter a valid work email address.','Invalid email accepted');
+await p.locator('#email').fill('qa@example.com');
+await prepare.click();
+ensure((await p.locator('.form-status').innerText()).includes('press Send'),'Missing draft-only status');
+const waDraft = p.locator('#whatsapp-draft'), emailDraft = p.locator('#email-draft');
+ensure(await waDraft.isVisible() && await emailDraft.isVisible(),'Draft route missing');
+const wa = new URL(await waDraft.getAttribute('href'));
+const email = new URL(await emailDraft.getAttribute('href'));
 ensure(wa.origin==='https://wa.me' && wa.pathname==='/8801793122369','Wrong WhatsApp destination');
-const message=wa.searchParams.get('text');
-ensure((await p.locator('[data-enquiry-preview]').textContent())===message,'Preview differs from the WhatsApp message');
-ensure(message.includes('Example & Partners') && message.includes('Reusable bags + samples') && message.includes('Buyer Development Brief'),'Draft formatting and URL encoding mismatch');
-ensure(requests.length===0,'Draft preparation sent a network request');
+ensure(email.protocol==='mailto:' && email.pathname==='hello@mercopact.com','Wrong email destination');
+const message = await p.locator('[data-enquiry-preview]').textContent();
+ensure(wa.searchParams.get('text')===message && email.searchParams.get('body').replace(/\r\n/g,'\n')===message,'Drafts disagree with the preview');
+for (const fragment of ['Example & Partners', 'Reusable bags + samples', 'Buyer Development Pilot', 'Enquiry source: linkedin']) ensure(message.includes(fragment),'Draft missing '+fragment);
+ensure(requests.length===0,'Preparing drafts sent a network request');
 await p.screenshot({path:path.join(shots,'contact-mobile.png'),fullPage:true});
-await p.locator('#market').fill('Germany');
-ensure(await draft.isHidden() && !await draft.getAttribute('href'),'Edited details leave a stale draft link');
-ensure(await p.locator('[data-enquiry-preview]').isHidden(),'Edited details leave stale preview text');
+await p.locator('#product').fill('New details');
+ensure(await waDraft.isHidden() && !await waDraft.getAttribute('href') && await emailDraft.isHidden() && !await emailDraft.getAttribute('href'),'Edited details left stale draft links');
+ensure(await p.locator('[data-enquiry-preview]').isHidden(),'Edited details left stale preview text');
 await ctx.close();
 console.log('Chromium release checks passed:',count);
 }finally{await browser.close();await new Promise(r=>server.close(r));}
