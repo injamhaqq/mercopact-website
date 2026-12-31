@@ -29,10 +29,11 @@
 
   function updateScopeFields() {
     const hasOpenQuotes = interest.value === options['quote-follow-up'];
-    market.required = !hasOpenQuotes;
-    if (optionalMarket) optionalMarket.hidden = !hasOpenQuotes;
+    const needsCountry = [options.brief, options['development-pilot'], options['outreach-sprint']].includes(interest.value);
+    market.required = needsCountry;
+    if (optionalMarket) optionalMarket.hidden = needsCountry;
     product.placeholder = hasOpenQuotes ? 'e.g. Printed cartons, six open quotes, one revised price pending' : productHint;
-    if (hasOpenQuotes && !market.value.trim()) {
+    if (!needsCountry && !market.value.trim()) {
       market.removeAttribute('aria-invalid');
       document.getElementById('market-error').textContent = '';
     }
@@ -74,7 +75,7 @@
     ['name', 'Your name', 'Enter your name.'],
     ['company', 'Company name', 'Enter your company name.'],
     ['website', 'Company website', 'Enter a valid website address, including https://, or leave the field blank.'],
-    ['product', 'Product or requirement', 'Describe your product or requirement.'],
+    ['product', 'Offer and sales goal', 'Tell us what you sell and where you need help.'],
     ['market', 'Target country', 'Enter your target country.']
   ].map(([id, label, error]) => ({
     field: form.elements.namedItem(id),

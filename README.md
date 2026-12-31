@@ -64,7 +64,7 @@ The homepage photo is served as a local WebP. When replacing it, use a relevant 
 
 ## MERCOPACT brand on the web
 
-- The promise is **Across Markets. With Confidence.** MERCOPACT serves export-ready manufacturers and specialist B2B suppliers evaluating buyers in international markets.
+- The promise is **Across Markets. With Confidence.** MERCOPACT serves international B2B teams seeking buyers, distributors or channel partners. Fixed-fee export projects cover products. Service and technology projects receive individual scopes.
 - Confidence means a traceable reason for choosing an account, client approval before contact, and a buyer register the client can continue using.
 - The transparent v7 lockup is the approved header, footer and structured-data logo. Browser icons use the original standalone emblem from the approved artwork, centered on ivory with padding at small sizes. Keep the original proportions, color and clear space.
 - Use navy `#0B1F33` for the wordmark, ink and main dark surfaces, teal `#0F766E` for links and active states, brass `#C89B3C` for accents and high-emphasis actions, and ivory `#F7F4ED` for paper surfaces. The components live in `assets/css/mercopact-brand.css`.

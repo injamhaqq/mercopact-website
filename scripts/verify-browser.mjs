@@ -19,7 +19,7 @@ async function layout(page,label){const size=await page.evaluate(()=>({scroll:do
 try{
 for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  const ctx=await context(width),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find overseas buyers worth approaching.'),'Current hero missing');
+ await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find buyers and distributors abroad.'),'Current hero missing');
  await layout(page,'home '+width);
  const entry=await page.locator('.home-entry').evaluate(el=>({
   bg:getComputedStyle(el).backgroundColor,
@@ -173,7 +173,7 @@ for (const [offer,label] of [['development-pilot','Buyer Development Pilot'],['b
     await link.click();
     ensure(p.url().endsWith('/packages/#request-scope'),'Enquiry left pricing for '+offer);
     ensure(await p.locator('#package').inputValue()===label,'Pricing selected the wrong offer '+offer);
-    ensure(await p.locator('#market').evaluate(field=>field.required)===(offer!=='quote-follow-up'),'Wrong market requirement for '+offer);
+    ensure(await p.locator('#market').evaluate(field=>field.required)===(['development-pilot','brief','outreach-sprint'].includes(offer)),'Wrong market requirement for '+offer);
   }
   if (offer==='quote-follow-up') {
     await pricingMenu.click();
@@ -188,7 +188,7 @@ await p.locator('#name').fill('Synthetic Pricing QA');
 await p.locator('#company').fill('Example Supply Co');
 await p.locator('#product').fill('Reusable bags');
 await p.locator('#market').fill('United Kingdom');
-await p.getByRole('button',{name:'Prepare WhatsApp draft'}).click();
+await p.getByRole('button',{name:'Preview my enquiry'}).click();
 const pricingDraft=p.locator('#whatsapp-draft');
 ensure(await pricingDraft.isVisible(),'Inline draft link missing');
 ensure(new URL(await pricingDraft.getAttribute('href')).searchParams.get('text').includes('Specialist project'),'Inline draft omitted the selected offer');
