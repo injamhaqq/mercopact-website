@@ -56,7 +56,7 @@ for (const [file, target] of [['buyer-growth.html','/contact/'],['bangladesh-mar
 const legacyPilot = read('global-buyer-pilot.html');
 ensure(legacyPilot.includes('noindex') && legacyPilot.includes('url=/packages/#pilot') && legacyPilot.includes('location.replace("/packages/"+location.search+"#pilot")') && read('route-global-buyer-pilot.html').includes('include_relative global-buyer-pilot.html'), 'Both old Pilot URLs must lead to the current Pilot');
 const home=read('index.html'), brief=read('buyer-development.html'), sprint=read('buyer-outreach-sprint/index.html'), managed=read('managed-export-sales/index.html'), pricing=read('packages.html'), contact=read('contact.html'), terms=read('terms.html'), form=read('assets/js/forms.js');
-ensure(home.replace(/<[^>]+>/g,'').includes('Find overseas buyers worth approaching.'),'Global hero missing');
+ensure(home.replace(/<[^>]+>/g,'').includes('Find buyers and distributors abroad.'),'Global hero missing');
 ensure(home.includes('href="/packages/#pilot"') && home.includes('href="/research-examples.html"'),'Primary journey missing');
 for (const [name, fee, page, scope] of [
   ['Buyer Development Brief','$600',brief,'12 researched buyer accounts'],

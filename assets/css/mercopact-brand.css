@@ -371,3 +371,42 @@ main :is(.field input, .field textarea, .field select) {
   .home-hero .brief-facts { margin-top: 1.05rem; }
   .home-hero-proof .home-hero-photo { height: 5.5rem; }
 }
+
+/* Route visitors by the sales decision they need to make. */
+.project-choices { background: var(--mp-ivory); }
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .85rem;
+  padding: clamp(1.3rem, 3vw, 2.6rem);
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-stroke);
+  border-top: 3px solid var(--mp-teal);
+}
+.project-card:nth-child(2) { border-top-color: var(--mp-brass); }
+.project-card :is(h3, p) { margin: 0; }
+.project-card h3 { font-size: clamp(1.3rem, 2vw, 1.75rem); line-height: 1.2; }
+.project-card .project-fee { color: #075e57; font-weight: 750; }
+.project-card .layout-text-link { margin-top: auto; padding-top: .4rem; }
+.project-note { max-width: 75ch; }
+@media (max-width: 760px) {
+  .project-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.enquiry-preview {
+  margin: .75rem 0;
+  padding: 1rem;
+  border-left: 3px solid var(--mp-teal);
+  background: var(--mp-ivory);
+  color: var(--mp-navy);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#choose-a-project { scroll-margin-top: 6.5rem; }
