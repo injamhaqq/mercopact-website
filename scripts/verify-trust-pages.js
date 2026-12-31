@@ -47,7 +47,7 @@ for(const f of pages) {
   ensure(html.includes('mercopact-og-1200x630.png'),f+' is missing the branded social preview');
   ensure(!/<video\b|data-trade-globe|trade-globe\.js/i.test(html),f+' contains video or the retired globe');
   ensure(!/clarity\.ms|formsubmit\.co/i.test(html),f+' loads a retired provider');
-  ensure(!/href="mailto:/i.test(html),f+' advertises unverified mailbox');
+  for (const match of html.matchAll(/href="mailto:([^"]+)"/gi)) ensure(match[1] === 'hello@mercopact.com', f+' advertises an unapproved mailbox');
 }
 for (const [file, target] of [['buyer-growth.html','/contact/'],['bangladesh-market-entry.html','/international-markets/']]) {
   const html = read(file);
@@ -56,8 +56,8 @@ for (const [file, target] of [['buyer-growth.html','/contact/'],['bangladesh-mar
 const legacyPilot = read('global-buyer-pilot.html');
 ensure(legacyPilot.includes('noindex') && legacyPilot.includes('url=/packages/#pilot') && legacyPilot.includes('location.replace("/packages/"+location.search+"#pilot")') && read('route-global-buyer-pilot.html').includes('include_relative global-buyer-pilot.html'), 'Both old Pilot URLs must lead to the current Pilot');
 const home=read('index.html'), brief=read('buyer-development.html'), sprint=read('buyer-outreach-sprint/index.html'), managed=read('managed-export-sales/index.html'), pricing=read('packages.html'), contact=read('contact.html'), terms=read('terms.html'), form=read('assets/js/forms.js');
-ensure(home.replace(/<[^>]+>/g,'').includes('Find buyers and distributors abroad.'),'Global hero missing');
-ensure(home.includes('href="/packages/#pilot"') && home.includes('href="/research-examples.html"'),'Primary journey missing');
+ensure(home.replace(/<[^>]+>/g,'').includes('Find international buyers, distributors and sales partners.'),'Global hero missing');
+ensure(home.includes('href="/packages/#pilot"') && home.includes('href="/sample-uk-software-partners.html"'),'Primary journey missing');
 for (const [name, fee, page, scope] of [
   ['Buyer Development Brief','$600',brief,'12 researched buyer accounts'],
   ['Managed Buyer Development','$3,000',managed,'Up to 25 approved outreach or follow-up actions']
@@ -90,7 +90,7 @@ for (const [label, html] of [['home',home],['pricing',pricing],['terms',terms],[
 
 ensure(sprint.includes('$900 at kickoff') && sprint.includes('day-seven milestone'),'Sprint milestone mismatch');
 ensure(terms.includes('the agreement applies'),'Signed agreement boundary missing');
-for(const report of ['sample-market-access.html','sample-uae-packaging.html','sample-ireland-folding-cartons.html','sample-eu-us-jute-bags.html','sample-eu-garments-knitwear.html','sample-eu-uk-leather-footwear.html'])ensure(read('research-examples.html').includes('href="/'+report+'"'),'Research hub missing '+report);
+for(const report of ['sample-market-access.html','sample-uae-packaging.html','sample-ireland-folding-cartons.html','sample-eu-us-jute-bags.html','sample-eu-garments-knitwear.html','sample-eu-uk-leather-footwear.html','sample-uk-software-partners.html'])ensure(read('research-examples.html').includes('href="/'+report+'"'),'Research hub missing '+report);
 const irelandRegister = read('assets/examples/mercopact-ireland-carton-register.csv');
 ensure(/innov8 LABS/.test(irelandRegister) && /Dollard Packaging/.test(irelandRegister), 'Ireland proof needs a hold account and an excluded account');
 ensure(exists('assets/examples/mercopact-recovery-example.csv'),'Recovery example missing');
@@ -105,7 +105,14 @@ ensure(csv.trim().split(/\r?\n/).length===3 && /JuteBag.*https:\/\/www\.jutebag/
 ensure(!/fetch\s*\(|XMLHttpRequest|sendBeacon|formsubmit/i.test(form),'Draft preparation must not transmit data');
 ensure(contact.includes('data-prepare disabled') && contact.includes('<noscript>') && contact.includes('https://wa.me/'),'No-JS contact fallback missing');
 ensure(!/<form[^>]+(?:action|method)=/i.test(contact),'Contact form must have no submission endpoint');
-for(const id of ['name','company','website','product','market','package'])ensure(contact.includes('id="'+id+'"'),'Enquiry field missing: '+id);
+ensure(contact.includes('id="email-draft"') && contact.includes('id="whatsapp-draft"'), 'Contact must provide both draft options');
+ensure(!pricing.includes('<form') && pricing.includes('id="request-scope"'), 'Pricing must route to the shared contact form while retaining the existing enquiry anchor');
+const offerComparison = pricing.match(/<nav class="starting-offers"[\s\S]*?<\/nav>/)?.[0] || '';
+for(const price of ['$600', '$1,250', '$3,000']) ensure(offerComparison.includes(price), 'Starting price missing from the comparison: '+price);
+ensure(brief.includes('within five business days of shortlist delivery') && terms.includes('within five business days of shortlist delivery'), 'Brief and terms must use the same correction window');
+const softwareExample = read('sample-uk-software-partners.html');
+ensure(softwareExample.includes('https://www.infinigate.com/uk/become-a-vendor/') && softwareExample.includes('https://www.infinigate.com/uk/vendors/') && softwareExample.includes('No outreach took place.'), 'Software example must cite evidence and identify its status');
+for(const id of ['name','company','email','product','package'])ensure(contact.includes('id="'+id+'"'),'Enquiry field missing: '+id);
 for(const [slug,label] of [['brief','Buyer Development Brief'],['development-pilot','Buyer Development Pilot'],['outreach-sprint','Buyer Outreach Sprint'],['ongoing','Managed Buyer Development'],['quote-follow-up','Export Quote &amp; Sample Sprint'],['recovery','Export Quote &amp; Sample Sprint'],['specialist','Specialist project']]) {
   ensure(form.includes(slug) && contact.includes('<option>'+label+'</option>'),'Offer preselection mismatch '+slug);
 }
@@ -127,7 +134,7 @@ for (const pathname of reachable) {
   }
 }
 for (const pathname of pageLinks.keys()) ensure(reachable.has(pathname), 'No visitor link from the homepage to '+pathname);
-ensure(urls.length===27,'Offer release must preserve 27 sitemap routes');
+ensure(urls.length===28,'Preserve public sitemap routes and include the distributor example');
 ensure(!urls.some(url => url.includes('global-buyer-pilot') || url.includes('sample-india-packaging')), 'Sitemap must omit migrated or archived URLs');
 ensure(urls.length===new Set(urls).size,'Duplicate sitemap URLs');
 for(const url of urls){const u=new URL(url);ensure(u.hostname==='mercopact.com','Foreign sitemap domain');const mapped = routes.get(u.pathname)||u.pathname.slice(1); ensure(exists(mapped),'Missing sitemap page '+u.pathname);const wrapper=read(mapped); const include=wrapper.match(/include_relative\s+(\S+)/)?.[1];ensure((include?read(include):wrapper).includes('rel="canonical" href="'+url+'"'),'Canonical mismatch '+u.pathname);}

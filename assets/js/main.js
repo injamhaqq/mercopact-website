@@ -31,7 +31,14 @@
     else if (path.endsWith('.html')) link.setAttribute('href', '/' + path + url.search + url.hash);
   });
 
-  // Carry opted-in campaign URL labels across our own pilot/contact pages, without cookies.
+  // Preserve the offer on existing links to the old inline enquiry.
+  const scopeLink = document.querySelector('#pricing-scope-link');
+  const requestedOffer = new URLSearchParams(location.search).get('package');
+  if (scopeLink && [...document.querySelectorAll('[data-enquiry-package]')].some(link => link.dataset.enquiryPackage === requestedOffer)) {
+    scopeLink.href = '/contact/?package=' + encodeURIComponent(requestedOffer);
+  }
+
+  // Carry campaign labels across public pages without cookies.
   const campaign = new URLSearchParams(window.location.search);
   const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
   if (campaignKeys.some(key => campaign.has(key))) {
@@ -40,7 +47,7 @@
       if (!href || href.startsWith('#') || /^(mailto:|tel:|javascript:|https?:\/\/(?!mercopact\.com))/i.test(href)) return;
       const target = new URL(href, window.location.origin);
       if (target.origin !== window.location.origin ||
-          !/^\/(contact\/|global-buyer-pilot\.html|international-markets\/|services\/|packages\/|opportunities\/|strategic-sourcing\/|commercial-intelligence\/)/.test(target.pathname)) return;
+          !/(?:\/|\.html)$/.test(target.pathname)) return;
       for (const key of campaignKeys) {
         const value = campaign.get(key);
         if (value && /^[a-zA-Z0-9 _.-]{1,80}$/.test(value) && !target.searchParams.has(key))
@@ -65,7 +72,9 @@
     };
 
     menuToggle.addEventListener('click', () => {
-      setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+      const opening = menuToggle.getAttribute('aria-expanded') !== 'true';
+      setMenu(opening);
+      if (opening) nav.querySelector('a')?.focus();
     });
 
     nav.querySelectorAll('a').forEach((link) => {
@@ -83,8 +92,8 @@
 
   const normalizedPath = window.location.pathname.replace(/\/index\.html$/, '/');
   document.querySelectorAll('.site-nav a').forEach((link) => {
-    const href = link.getAttribute('href');
-    if (href === normalizedPath) link.setAttribute('aria-current', 'page');
+    const pathname = new URL(link.href).pathname;
+    if (pathname === normalizedPath) link.setAttribute('aria-current', 'page');
   });
 
   const reveals = document.querySelectorAll('.reveal');
