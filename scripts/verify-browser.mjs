@@ -133,7 +133,9 @@ await load(p,'/?utm_source=linkedin');
 await p.getByRole('link',{name:'See a research example',exact:true}).click();
 ensure(new URL(p.url()).searchParams.get('utm_source')==='linkedin','The research link lost its source');
 await p.getByRole('link',{name:'Discuss a partner search',exact:true}).click();
-ensure(await p.locator('#package').inputValue()==='Specialist project' && new URL(p.url()).searchParams.get('utm_source')==='linkedin','Research enquiry lost its offer or source');
+await p.waitForURL(url=>url.pathname==='/contact/',{waitUntil:'load'});
+ensure(await p.locator('#package').inputValue()==='Specialist project','Research enquiry did not select the specialist offer');
+ensure(new URL(p.url()).searchParams.get('utm_source')==='linkedin','Research enquiry lost its campaign source');
 for(const [slug,label] of [['brief','Buyer Development Brief'],['development-pilot','Buyer Development Pilot'],['outreach-sprint','Buyer Outreach Sprint'],['ongoing','Managed Buyer Development'],['quote-follow-up','Export Quote & Sample Sprint'],['recovery','Export Quote & Sample Sprint'],['specialist','Specialist project'],['sprint','Export Quote & Sample Sprint'],['pilot','Buyer Development Brief'],['mandate','Specialist project'],['market-proof','Buyer Development Brief'],['international-pilot','Buyer Development Brief'],['buyer-development','Buyer Development Brief'],['growth-desk','Managed Buyer Development']]) {
   await load(p,'/contact/?package='+slug);
   ensure(await p.locator('#package').inputValue()===label,'Wrong enquiry preselection '+slug);
@@ -168,6 +170,7 @@ for (const [offer,label] of [['development-pilot','Buyer Development Pilot'],['b
   const option=link.locator('xpath=ancestor::details');
   if(await option.count() && !await link.isVisible()) await option.locator('summary').press('Enter');
   await link.click();
+  await p.waitForURL(url=>url.pathname==='/contact/',{waitUntil:'load'});
   ensure(new URL(p.url()).pathname==='/contact/','Enquiry did not reach the shared Contact page for '+offer);
   ensure(await p.locator('#package').inputValue()===label,'Pricing selected the wrong offer '+offer);
 }
