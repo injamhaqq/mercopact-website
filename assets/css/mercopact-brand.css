@@ -432,3 +432,35 @@ main .home-hero h1 {
   .project-grid { grid-template-columns: minmax(0, 1fr); }
   main .home-hero h1 { font-size: clamp(2.45rem, 8vw, 3.8rem); }
 }
+
+/* Printable project scope and monthly report. */
+#sample-weekly-report { scroll-margin-top: calc(var(--header, 88px) + 1rem); }
+.commercial-proof .proof-rows { margin-block: 1.25rem; padding: 0; list-style: none; }
+.proof-rows > li {
+  border-top: 1px solid var(--mp-stroke);
+  padding-block: 1.05rem;
+}
+.proof-rows > li:last-child { border-bottom: 1px solid var(--mp-stroke); }
+.proof-rows h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.proof-rows dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem 1.3rem;
+  margin: 0;
+}
+.proof-rows p { margin-block: .2rem 0; }
+.proof-rows dt, .proof-facts dt { color: #075e57; font-weight: 750; }
+.proof-rows dd, .proof-facts dd { margin: .2rem 0 0; }
+.proof-facts { display: grid; gap: .9rem; }
+@media (max-width: 700px) {
+  .proof-rows dl { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  body:has(.scope-sample) :is(.site-header, .site-footer, .skip-link, .actions) { display: none; }
+  main.scope-sample > :is(.section, .page-hero) { padding: .3cm 0; background: white; }
+  .scope-sample .container { width: 100%; }
+  main.scope-sample h1 { max-width: none; font-size: 25pt; }
+  .scope-sample :is(.copy-flow, .lead) { font-size: 10pt; line-height: 1.35; }
+  .scope-sample .copy-flow > h2 { font-size: 16pt; }
+  .scope-sample .proof-rows > li { break-inside: avoid; padding-block: .2cm; }
+}
