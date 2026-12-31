@@ -292,7 +292,7 @@ main.pricing-layout > .section.quote-follow-up { background-color: #eaf2ef; }
 
 main > .pricing-start { padding-block: clamp(1.6rem, 4vw, 3.4rem); }
 .pricing-start { background: var(--mp-navy); color: var(--mp-ivory); }
-.pricing-start h1 { margin-block: 0 .45rem; }
+.pricing-start h1 { margin-block: 0 .45rem; color: var(--mp-ivory); }
 .pricing-start .lead { margin: 0 0 1.1rem; color: #dce5ed; }
 .pricing-start p > a, .pricing-start p > a:hover { color: #ecd39b; }
 .pricing-start a:focus-visible { outline-color: #ecd39b; }
