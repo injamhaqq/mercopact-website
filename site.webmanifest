@@ -3,16 +3,16 @@
   "short_name": "MERCOPACT",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F4ED",
-  "theme_color": "#0B1F33",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0B1933",
   "icons": [
     {
-      "src": "/assets/images/logo/mercopact-app-192.png",
+      "src": "/assets/images/logo/mercopact-pact-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/assets/images/logo/mercopact-app-512.png",
+      "src": "/assets/images/logo/mercopact-pact-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

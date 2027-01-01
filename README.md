@@ -16,8 +16,8 @@ A static, GitHub-Pages-ready corporate website for **MERCOPACT**.
 - `privacy.html`, `terms.html`, `404.html`: legal and error pages
 - `assets/css/`: design system and responsive styles
 - `assets/js/`: navigation, reveal motion and static-form behavior
-- `assets/images/logo/`: logo assets cropped directly from the supplied official reference artwork
-- `favicon.ico`, `site.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`
+- `assets/images/logo/`: approved Pact vectors and web icons
+- `favicon.svg`, `favicon.ico`, `site.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`
 - `IMAGE-CREDITS.md`: photography source record
 - `QA-REPORT.md`, `qa-static.json`, `qa-browser.json`: verification summary and raw QA outputs
 
@@ -42,7 +42,7 @@ Then open `http://localhost:8000/`.
 
 ## Verification
 
-Run `node scripts/verify-trust-pages.js` for structural, link, metadata and offer checks. The GitHub browser workflow checks all 29 public routes at 320, 390 and 1440 CSS pixels, plus the register, navigation and enquiry journeys. The renderer blocks external requests during tests.
+Run `node scripts/verify-trust-pages.js` for structural, link, metadata and offer checks. The GitHub browser workflow checks sitemap routes, the error page and the older India example from 320 to 1920 CSS pixels. It also checks the register, navigation and enquiry journeys. The renderer blocks external requests during tests.
 
 ## Custom domain
 
@@ -66,8 +66,8 @@ The homepage photo is served as a local WebP. When replacing it, use a relevant 
 
 - The promise is **Across Markets. With Confidence.** MERCOPACT serves international B2B teams seeking buyers, distributors or channel partners. Fixed-fee export projects cover products. Service and technology projects receive individual scopes.
 - Confidence means a traceable reason for choosing an account, client approval before contact, and a buyer register the client can continue using.
-- The transparent v7 lockup is the approved header, footer and structured-data logo. Browser icons use the original standalone emblem from the approved artwork, centered on ivory with padding at small sizes. Keep the original proportions, color and clear space.
-- Use navy `#0B1F33` for the wordmark, ink and main dark surfaces, teal `#0F766E` for links and active states, brass `#C89B3C` for accents and high-emphasis actions, and ivory `#F7F4ED` for paper surfaces. The components live in `assets/css/mercopact-brand.css`.
+- Use the approved Pact SVG lockup with Midnight lettering on white and white lettering on Midnight. Both versions use the same Azure symbol. The tab and app icons use the standalone Pact emblem. The Organization logo uses the PNG with Midnight lettering.
+- Midnight `#0B1933` is the main text and dark background colour. White `#FFFFFF` is the main light surface. Azure `#3D76ED` appears in the symbol, selected accents and focus indicators. Use the stronger link tone for text on light surfaces. The palette lives in `assets/css/styles.css` and the shared brand layout in `assets/css/mercopact-brand.css`.
 - Use the local Manrope face for UI and reading text and Georgia for editorial headings. Keep photography about manufacturing or trade and maintain its attribution. Approved social artwork lives in `assets/images/og`.
 - Before shipping, check the wordmark, favicon and share card. Verify page hierarchy, keyboard navigation, contrast and the route from a public evidence example to a written scope. Only publish supportable claims, current commercial terms and permissioned customer proof.
 

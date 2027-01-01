@@ -16,10 +16,18 @@ for (const f of fs.readdirSync(root).filter(f=>f.startsWith('route-')&&f.endsWit
   if(include) ensure(exists(include),f+' has missing include '+include);
 }
 const titles=new Set();
+const logoRoot = '/assets/images/logo/mercopact-pact';
+const shareCard = 'https://mercopact.com/assets/images/og/mercopact-pact-1200x630.png';
 for(const f of pages) {
   const html=read(f);
   ensure((html.match(/<h1(?:\s|>)/gi)||[]).length===1,f+' must have one H1');
-  ensure(html.includes('mercopact-primary-lockup-v7.png'),f+' lost approved brand');
+  const headerLogo = html.match(/<img class="mercopact-logo-image"[^>]+>/g) || [];
+  const footerLogo = html.match(/<img class="mercopact-footer-logo"[^>]+>/g) || [];
+  for (const [label, tags, contrast] of [['Header', headerLogo, 'white'], ['Footer', footerLogo, 'midnight']]) {
+    ensure(tags.length === 1 && tags[0].includes(`src="${logoRoot}-on-${contrast}.svg"`) &&
+      tags[0].includes('width="2400" height="560"') && !tags[0].includes('srcset='), f+' '+label+' must use the approved Pact artwork');
+  }
+  ensure(!/mercopact-primary-lockup-v7|brand-final-v7\.css|mercopact-emblem\.webp/.test(html),f+' uses retired branding');
   ensure(html.includes('id="primary-navigation"')&&html.includes('aria-controls="primary-navigation"'),f+' missing accessible navigation');
   ensure(html.includes('<footer class="site-footer">'),f+' missing footer');
   const nav=html.match(/<nav id="primary-navigation"[\s\S]*?<\/nav>/)?.[0]||'';
@@ -42,9 +50,19 @@ for(const f of pages) {
   }
   ensure(!/we keep working at no extra cost|up to 30 more days|fast-start bonus/i.test(html),f+' retains retired guarantee or bonus');
   ensure(!/Bangladesh|Dhaka/i.test(html),f+' retains origin-specific positioning');
-  ensure(html.includes('href="/assets/images/logo/mercopact-tab-32.png"') && html.includes('rel="apple-touch-icon"'),f+' is missing the tab icons');
-  ensure(html.includes('/assets/css/mercopact-brand.css') && /name="theme-color" content="#0b1f33"/i.test(html),f+' is missing the shared brand styles or navy theme color');
-  ensure(html.includes('mercopact-og-1200x630.png'),f+' is missing the branded social preview');
+  ensure(html.includes(`href="${logoRoot}-32.png"`) && html.includes('href="/favicon.svg"') &&
+    html.includes('href="/favicon.ico?v=pact-v1"') &&
+    html.includes(`rel="apple-touch-icon" href="${logoRoot}-180.png"`),f+' is missing the Pact tab or touch icons');
+  ensure(html.includes('/assets/css/mercopact-brand.css?v=pact-v1') &&
+    html.includes('name="theme-color" content="#0B1933"') &&
+    html.includes('rel="manifest" href="/site.webmanifest?v=pact-v1"'), f+' is missing the brand styles, Midnight theme colour or manifest');
+  ensure(html.includes(`property="og:image" content="${shareCard}"`) &&
+    html.includes(`name="twitter:image" content="${shareCard}"`) &&
+    exists(new URL(shareCard).pathname.slice(1)),f+' is missing the Pact social preview');
+  const organization = html.match(/<script type="application\/ld\+json">({[^\n]+})<\/script>/)?.[1];
+  const orgLogo = organization && JSON.parse(organization).logo;
+  ensure(orgLogo === `https://mercopact.com${logoRoot}-on-white.png` &&
+    exists(new URL(orgLogo).pathname.slice(1)),f+' is missing the Pact Organization logo');
   ensure(!/<video\b|data-trade-globe|trade-globe\.js/i.test(html),f+' contains video or the retired globe');
   ensure(!/clarity\.ms|formsubmit\.co/i.test(html),f+' loads a retired provider');
   for (const match of html.matchAll(/href="mailto:([^"]+)"/gi)) ensure(match[1] === 'hello@mercopact.com', f+' advertises an unapproved mailbox');
@@ -94,9 +112,14 @@ for(const report of ['sample-market-access.html','sample-uae-packaging.html','sa
 const irelandRegister = read('assets/examples/mercopact-ireland-carton-register.csv');
 ensure(/innov8 LABS/.test(irelandRegister) && /Dollard Packaging/.test(irelandRegister), 'Ireland proof needs a hold account and an excluded account');
 ensure(exists('assets/examples/mercopact-recovery-example.csv'),'Recovery example missing');
-ensure(read('about.html').includes('<h1>Across Markets. With Confidence.</h1>') && read('about.html').includes('mercopact-emblem.webp'),'About is missing the original brand promise or emblem');
+ensure(read('about.html').includes('<h1>Across Markets. With Confidence.</h1>') && read('about.html').includes(`src="${logoRoot}.svg"`),'About is missing the brand promise or Pact emblem');
 ensure(read('about.html').includes('href="https://www.linkedin.com/in/injamhaq/"'),'Founder LinkedIn missing');
 const manifest = JSON.parse(read('site.webmanifest'));
+ensure(manifest.theme_color === '#0B1933' && manifest.background_color === '#FFFFFF',
+  'Manifest must use Midnight and white');
+ensure(manifest.icons.length === 2 && [192, 512].every(size => manifest.icons.some(icon =>
+  icon.src === `${logoRoot}-${size}.png` && icon.sizes === `${size}x${size}`)),
+  'Manifest must reference both Pact app icon sizes');
 for (const icon of manifest.icons) ensure(exists(icon.src.replace(/^\//,'')),'Manifest icon missing '+icon.src);
 const handoff = read('assets/examples/mercopact-pilot-handoff-example.csv');
 ensure(handoff.trim().split(/\r?\n/).length===3 && handoff.includes('Outreach approval,Latest response,Example owner,Next action,Due'),'Pilot handoff sample fields missing');
