@@ -492,3 +492,44 @@ main .home-hero h1 {
   .scope-sample .copy-flow > h2 { font-size: 16pt; }
   .scope-sample .proof-rows > li { break-inside: avoid; padding-block: .2cm; }
 }
+
+/* Keep the booking action in view on the compact header. */
+.site-header .nav-scope { color: var(--mp-link); }
+.site-header .header-cta .btn { min-height: 44px; white-space: nowrap; }
+
+@media (375px <= width <= 1180px) {
+  .site-header:not(.booking-header) .header-inner {
+    width: min(calc(100% - 28px), 1360px);
+    column-gap: .5rem;
+  }
+  .site-header:not(.booking-header) .header-cta,
+  .site-header.menu-open .header-cta {
+    display: block;
+    flex: 0 0 auto;
+    order: 0;
+    width: auto;
+    margin: 0 0 0 auto;
+  }
+  .site-header .header-cta .btn { padding-inline: .65rem; }
+  .site-header .header-cta .btn svg { display: none; }
+  .site-header:not(.booking-header) .menu-toggle { flex: 0 0 auto; margin: 0; }
+  .site-header.menu-open .site-nav { order: 3; }
+}
+
+.conversion-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.conversion-grid .layout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.conversion-grid .layout-text-link {
+  margin-top: auto;
+  padding-block: .5rem;
+}
+#contracting { scroll-margin-top: calc(var(--header, 88px) + 1rem); }
+
+@media (max-width: 760px) {
+  .conversion-grid { grid-template-columns: minmax(0, 1fr); }
+}

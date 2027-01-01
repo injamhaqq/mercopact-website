@@ -53,7 +53,7 @@ const captureWidths = [320, 390, 1440];
 try{
 for(const width of viewportWidths){
  const ctx=await context(width),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find international buyers, distributors and sales partners.'),'Current hero missing');
+ await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find the right buyers in your next market.'),'Current hero missing');
  await layout(page,'home '+width);
  const entry=await page.locator('.home-entry').evaluate(el=>({
   bg:getComputedStyle(el).backgroundColor,
@@ -173,7 +173,7 @@ await animated.route('**/*',route=>route.request().url().startsWith(origin)?rout
 const motionPage=await animated.newPage();
 await load(motionPage,'/');
 await motionPage.getByRole('link',{name:'See a software partner example',exact:true}).press('Enter');
-ensure(motionPage.url().endsWith('/sample-uk-software-partners.html'),'The research link did not open the new example');
+await motionPage.waitForURL('**/sample-uk-software-partners.html');
 ensure(await motionPage.getByRole('link',{name:'View the UK vendor application'}).isVisible(),'The vendor example needs a visible source');
 await load(motionPage,'/');
 await motionPage.getByText('Check what the listing leaves open',{exact:true}).press('Enter');
@@ -215,7 +215,7 @@ for (const [service, expected] of [
 ]) {
   await load(p,service);
   await p.locator('.menu-toggle').click();
-  await p.locator('.header-cta a').click();
+  await p.locator('.nav-scope').click();
   await p.waitForURL(url=>url.pathname==='/contact/',{waitUntil:'load'});
   ensure(await p.locator('#package').inputValue()===expected, 'Header selected the wrong service from '+service);
 }

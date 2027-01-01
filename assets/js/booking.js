@@ -2,6 +2,11 @@
   const calendar = document.querySelector('#booking-calendar');
   const status = document.querySelector('#booking-status');
   const direct = document.querySelector('#booking-direct');
+  const timeZoneDetails = document.querySelector('#booking-zone');
+  const timeZoneName = document.querySelector('#booking-zone-name');
+  const timeZoneButton = document.querySelector('#booking-zone-change');
+  const compact = window.matchMedia('(max-width: 680px)').matches;
+  const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const bookingUrl = new URL(direct.href);
   const campaign = new URLSearchParams(window.location.search);
 
@@ -58,6 +63,7 @@
     status.textContent = '';
     calendar.hidden = false;
     calendar.classList.add('is-ready');
+    if (compact && timeZoneButton.getAttribute('aria-expanded') === 'false') timeZoneDetails.hidden = false;
   }
 
   schedule('on', { action: 'linkReady', callback: showCalendar });
@@ -68,10 +74,25 @@
     calLink: bookingUrl.pathname.slice(1) + bookingUrl.search,
     config: { layout: 'month_view', theme: 'light' }
   });
-  schedule('ui', {
-    layout: 'month_view',
-    cssVarsPerTheme: { light: { 'cal-brand': '#0B1933' } }
-  });
+  function setEventDetails(hideEventTypeDetails) {
+    schedule('ui', {
+      layout: 'month_view',
+      hideEventTypeDetails,
+      cssVarsPerTheme: { light: { 'cal-brand': '#0B1933' } }
+    });
+  }
+
+  setEventDetails(compact);
+  if (compact) {
+    timeZoneName.textContent = localTimeZone.replaceAll('_', ' ');
+    timeZoneButton.addEventListener('click', () => {
+      setEventDetails(false);
+      timeZoneButton.setAttribute('aria-expanded', 'true');
+      timeZoneName.hidden = true;
+      timeZoneButton.textContent = 'Time zone controls shown below';
+      timeZoneButton.setAttribute('aria-disabled', 'true');
+    }, { once: true });
+  }
 
   const labelFrame = new MutationObserver(() => {
     const frame = calendar.querySelector('iframe');
