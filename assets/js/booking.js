@@ -52,15 +52,16 @@
   window.Cal('init', namespace, { origin });
   const schedule = window.Cal.ns[namespace];
 
-  schedule('on', {
-    action: 'linkReady',
-    callback: () => {
-      state = 'ready';
-      window.clearTimeout(timer);
-      status.textContent = '';
-      calendar.hidden = false;
-    }
-  });
+  function showCalendar() {
+    state = 'ready';
+    window.clearTimeout(timer);
+    status.textContent = '';
+    calendar.hidden = false;
+    calendar.classList.add('is-ready');
+  }
+
+  schedule('on', { action: 'linkReady', callback: showCalendar });
+  schedule('on', { action: 'availabilityLoaded', callback: showCalendar });
   schedule('on', { action: 'linkFailed', callback: showFallback });
   schedule('inline', {
     elementOrSelector: calendar,
