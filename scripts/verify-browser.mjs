@@ -165,7 +165,7 @@ await bookingNoJs.close();
 
 const aboutContext=await context(390),aboutPage=await aboutContext.newPage();
 await load(aboutPage,'/about/');
-ensure(await aboutPage.getByRole('heading',{name:'Across Markets. With Confidence.'}).isVisible(),'Brand promise is missing from About');
+ensure(await aboutPage.getByRole('heading',{name:'Better ways to manage commercial opportunities.'}).isVisible(),'About positioning is missing');
 await aboutPage.locator('.about-brand-mark img').evaluate(img=>img.decode());
 ensure(await aboutPage.getByRole('link',{name:'Injam Haq on LinkedIn'}).getAttribute('href')==='https://www.linkedin.com/in/injamhaq/','Founder profile link is incorrect');
 await aboutContext.close();
