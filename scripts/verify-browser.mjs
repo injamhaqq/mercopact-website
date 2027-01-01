@@ -187,6 +187,7 @@ ensure(await np.getByRole('complementary',{name:'Illustrative buyer request'}).i
 ensure(await np.getByText('Find a product match',{exact:true}).isVisible(),'Buyer proof requires JavaScript');await load(np,'/contact/');ensure(await np.locator('button[type="submit"]').isDisabled(),'Draft control enabled without JS');ensure(await np.locator('a[href^="https://wa.me/"]').count()>0,'No-JS fallback missing');await load(np,'/packages/');
 await load(np,'/');
 await np.getByRole('link',{name:'See the sample outreach draft'}).click();
+await np.locator('#sample-first-message').waitFor({state:'visible'});
 ensure(await np.locator('#sample-first-message').isVisible(),'Sample draft link must open the message without JavaScript');
 await load(np,'/');
 await np.getByRole('link',{name:'See how we handle a quote request'}).click();
