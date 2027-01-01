@@ -140,6 +140,28 @@ ensure(pilotColors.text === 'rgb(255, 255, 255)' && pilotColors.surface === 'rgb
   'Pilot button needs a white label on Midnight');
 await page.evaluate(()=>window.scrollTo(0,0));
 const body=await page.locator('body').innerText();for(const p of ['$600','$1,800','$3,000 USD per month','$1,250 USD','fixed project fee'])ensure(body.includes(p),'Missing price '+p);await page.screenshot({path:path.join(shots,'engagements-'+width+'.png'),fullPage:true});}}await ctx.close();}
+// Booking entry points and recovery when the scheduling provider is blocked.
+const bookingContext = await context(390);
+const bookingPage = await bookingContext.newPage();
+for (const entry of ['/', '/packages/', '/contact/']) {
+  await load(bookingPage, entry+'?utm_source=booking-qa');
+  await bookingPage.locator('a[href^="/book/"]').last().press('Enter');
+  await bookingPage.waitForURL('**/book/?utm_source=booking-qa');
+  await bookingPage.waitForFunction(() => document.querySelector('#booking-status').textContent.includes('couldn’t load'));
+  ensure(await bookingPage.locator('#booking-direct').getAttribute('href') ===
+    'https://cal.com/injamhaq/mercopact?utm_source=booking-qa', 'Direct booking must work and carry the campaign');
+}
+await bookingPage.getByRole('link', {name:'Request a written scope', exact:true}).press('Enter');
+await bookingPage.waitForURL('**/contact/?utm_source=booking-qa');
+await bookingContext.close();
+
+const bookingNoJs = await context(320, false);
+const bookingNoJsPage = await bookingNoJs.newPage();
+await load(bookingNoJsPage, '/book/');
+ensure(await bookingNoJsPage.locator('#booking-direct').isVisible(), 'Direct booking link must work without JavaScript');
+await layout(bookingNoJsPage, 'booking without JS');
+await bookingNoJs.close();
+
 const aboutContext=await context(390),aboutPage=await aboutContext.newPage();
 await load(aboutPage,'/about/');
 ensure(await aboutPage.getByRole('heading',{name:'Across Markets. With Confidence.'}).isVisible(),'Brand promise is missing from About');
