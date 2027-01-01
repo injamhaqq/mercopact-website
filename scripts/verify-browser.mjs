@@ -8,7 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),shots
 fs.mkdirSync(shots,{recursive:true});
 const routes=new Map([['/','index.html']]);
 for(const f of fs.readdirSync(root).filter(f=>f.startsWith('route-')&&f.endsWith('.html'))){const s=fs.readFileSync(path.join(root,f),'utf8'),r=s.match(/^permalink:\s*(\S+)/m)?.[1],inc=s.match(/include_relative\s+(\S+)\s*%}/)?.[1];if(r)routes.set(r,inc||f);}
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),local=routes.get(p)||(p.endsWith('/')?p.slice(1)+'index.html':p.slice(1)),f=path.resolve(root,local);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return;}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);}catch{res.writeHead(400).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
@@ -16,8 +16,42 @@ let count=0;function ensure(ok,why){if(!ok)throw Error(why);count++;}
 async function context(width,js=true){const ctx=await browser.newContext({viewport:{width,height:840},reducedMotion:'reduce',javaScriptEnabled:js});await ctx.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());return ctx;}
 async function load(page,url){const response=await page.goto(origin+url,{waitUntil:'domcontentloaded',timeout:30000});ensure(response?.ok(),'Page not reachable '+url);await page.waitForSelector('h1');}
 async function layout(page,label){const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));ensure(size.scroll<=size.width+2,'Horizontal overflow '+label+': '+JSON.stringify(size));}
+async function brandLayout(page, url, width) {
+  const logos = await page.locator('.mercopact-logo-image, .mercopact-footer-logo').evaluateAll(async images =>
+    Promise.all(images.map(async image => {
+      await image.decode();
+      const size = image.getBoundingClientRect();
+      return {
+        file: new URL(image.currentSrc).pathname,
+        svgWidth: image.naturalWidth,
+        svgHeight: image.naturalHeight,
+        width: size.width,
+        height: size.height,
+        left: size.left,
+        right: size.right,
+        surface: getComputedStyle(image.closest('.site-header, .site-footer')).backgroundColor
+      };
+    })));
+  const contextLabel = `${url} at ${width}px`;
+  ensure(logos.length === 2, 'Expected header and footer logos on '+contextLabel);
+  const variants = [['white', 'rgb(255, 255, 255)'], ['midnight', 'rgb(11, 25, 51)']];
+  for (const [i, logo] of logos.entries()) {
+    const [variant, surface] = variants[i];
+    ensure(logo.file === `/assets/images/logo/mercopact-pact-on-${variant}.svg` && logo.surface === surface,
+      'Incorrect Pact variant or background on '+contextLabel);
+    ensure(logo.svgWidth === 2400 && logo.svgHeight === 560 && logo.width > 0 &&
+      Math.abs(logo.height - logo.width * 560 / 2400) < 1 &&
+      logo.left >= 0 && logo.right <= width, 'Clipped or distorted Pact logo on '+contextLabel);
+  }
+  ensure(width <= 680 ? Math.abs(logos[0].width - 190) < 1 :
+    width >= 1440 ? Math.abs(logos[0].width - 260) < 1 : true,
+    'Unexpected header logo width on '+contextLabel);
+}
+
+const viewportWidths = [320, 375, 390, 430, 768, 1024, 1180, 1181, 1200, 1280, 1440, 1920];
+const captureWidths = [320, 390, 1440];
 try{
-for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
+for(const width of viewportWidths){
  const ctx=await context(width),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find international buyers, distributors and sales partners.'),'Current hero missing');
  await layout(page,'home '+width);
@@ -25,9 +59,9 @@ for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
   bg:getComputedStyle(el).backgroundColor,
   fg:getComputedStyle(el.querySelector('h2')).color
  }));
- ensure(entry.bg==='rgb(247, 244, 237)' && entry.fg==='rgb(11, 31, 51)','Brief section must use the brand ivory and navy');
+ ensure(entry.bg==='rgb(244, 247, 251)' && entry.fg==='rgb(11, 25, 51)','Brief section must use the brand paper surface and Midnight lettering');
  const action=await page.locator('.home-hero .btn-primary').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
- ensure(action.bg==='rgb(200, 155, 60)' && action.fg==='rgb(11, 31, 51)','Primary home action must use brass and navy');
+ ensure(action.bg==='rgb(255, 255, 255)' && action.fg==='rgb(11, 25, 51)','Primary home action must use white and Midnight');
  await page.locator('.home-hero-photo').evaluate(img=>img.decode());
  const sourceLink=page.locator('#buyer-method .method-step a');
  ensure((await sourceLink.getAttribute('href'))?.startsWith('https://weareinnov8labs.com/'),'Buyer example lacks a traceable source');
@@ -42,8 +76,33 @@ for(const width of [320,375,390,768,1024,1180,1200,1280,1440]){
  if(width<=1180){const toggle=page.locator('.menu-toggle');ensure(await toggle.isVisible(),'Mobile toggle missing '+width);await toggle.click();ensure(await toggle.getAttribute('aria-expanded')==='true','Menu failed');ensure(await page.locator('#primary-navigation').isVisible(),'Nav not visible');ensure(await page.locator('#primary-navigation a').first().evaluate(link=>link===document.activeElement),'Open mobile navigation must focus the first link');ensure(await page.locator('.header-cta .btn').isVisible(),'CTA not visible');await page.keyboard.press('Escape');ensure(await toggle.getAttribute('aria-expanded')==='false','Escape failed');}else ensure(await page.locator('.site-nav').isVisible(),'Desktop nav missing');
  ensure(!errors.length,'JS error '+width+' '+errors.join(';'));if([320,390,1440].includes(width))await page.screenshot({path:path.join(shots,'homepage-'+width+'.png'),fullPage:true});await ctx.close();
 }
-const paths=['/','/sample-project-scope.html','/sample-uk-software-partners.html','/packages/','/contact/','/buyer-outreach-sprint/','/services/','/strategic-sourcing/','/commercial-intelligence/','/opportunities/','/managed-export-sales/','/opportunity-recovery/','/buyer-development/','/international-markets/','/about/','/privacy/','/terms/','/research-examples.html','/capabilities.html','/how-we-work/','/trust-and-method.html','/pilot-deliverables.html','/industries/','/sample-eu-us-jute-bags.html','/sample-eu-garments-knitwear.html','/sample-eu-uk-leather-footwear.html','/sample-market-access.html','/sample-uae-packaging.html','/sample-ireland-folding-cartons.html'];
-for(const width of [320,390,1440]){const ctx=await context(width),page=await ctx.newPage();for(const url of paths){const errors=[],listener=e=>errors.push(e.message);page.on('pageerror',listener);await load(page,url);ensure(await page.locator('h1').count()===1,'Exactly one H1 '+url);await layout(page,url+' '+width);ensure(!errors.length,'JS errors '+url+' '+errors.join(';'));page.off('pageerror',listener);if(url==='/pilot-deliverables.html'){ensure(await page.locator('.evidence-card').count()===2,'Sample account cards missing');await page.screenshot({path:path.join(shots,'sample-brief-'+width+'.png'),fullPage:true});}if(url==='/research-examples.html')await page.screenshot({path:path.join(shots,'research-'+width+'.png'),fullPage:true});if(url==='/sample-uk-software-partners.html')await page.screenshot({path:path.join(shots,'software-example-'+width+'.png'),fullPage:true});if(url==='/sample-project-scope.html' || url==='/managed-export-sales/'){
+const publicRoutes = [...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map(([, url]) => new URL(url).pathname);
+const paths = [...new Set([...publicRoutes, '/404.html', '/sample-india-packaging.html'])];
+for (const width of viewportWidths) {
+  const ctx = await context(width), page = await ctx.newPage();
+  for (const url of paths) {
+    const errors = [];
+    const pageError = error => errors.push(error.message);
+    const assetError = response => {
+      if (response.url().startsWith(origin) && response.status() >= 400) errors.push(response.url()+' '+response.status());
+    };
+    page.on('pageerror', pageError);
+    page.on('response', assetError);
+    await load(page, url);
+    await page.waitForLoadState('load');
+    ensure(await page.locator('h1').count() === 1, 'Exactly one H1 '+url);
+    await layout(page, url+' '+width);
+    await brandLayout(page, url, width);
+    ensure(!errors.length, 'Failed scripts or local resources '+url+' '+errors.join('; '));
+    page.off('pageerror', pageError);
+    page.off('response', assetError);
+    if (!captureWidths.includes(width)) continue;
+    if (url === '/about/' || url === '/sample-uk-software-partners.html') {
+      const name = url === '/about/' ? 'about' : 'research-example';
+      await page.screenshot({path: path.join(shots, name+'-first-screen-'+width+'.png')});
+    }
+    if(url==='/pilot-deliverables.html'){ensure(await page.locator('.evidence-card').count()===2,'Sample account cards missing');await page.screenshot({path:path.join(shots,'sample-brief-'+width+'.png'),fullPage:true});}if(url==='/research-examples.html')await page.screenshot({path:path.join(shots,'research-'+width+'.png'),fullPage:true});if(url==='/sample-uk-software-partners.html')await page.screenshot({path:path.join(shots,'software-example-'+width+'.png'),fullPage:true});if(url==='/sample-project-scope.html' || url==='/managed-export-sales/'){
   await page.screenshot({path:path.join(shots,(url.includes('scope')?'sample-scope-':'managed-')+width+'.png'),fullPage:true});
 }if(url==='/contact/')await page.screenshot({path:path.join(shots,'contact-'+width+'.png'),fullPage:true});if(url==='/packages/'){const options=page.locator('.pricing-alternatives .pricing-option');
 ensure(await options.count()===2 && await page.locator('#managed-continuation').isVisible(),'Continuation offers are missing');
@@ -51,7 +110,7 @@ const pricingColors = await page.locator('.pricing-start').evaluate(section=>({
   text: getComputedStyle(section.querySelector('h1')).color,
   surface: getComputedStyle(section).backgroundColor
 }));
-ensure(pricingColors.text==='rgb(247, 244, 237)' && pricingColors.surface==='rgb(11, 31, 51)','Pricing heading must be legible on the navy background');
+ensure(pricingColors.text==='rgb(255, 255, 255)' && pricingColors.surface==='rgb(11, 25, 51)','Pricing heading must be white on Midnight');
 const startingOffers = page.locator('.starting-offers a');
 ensure(await startingOffers.count()===3,'All three offers must appear together');
 for (const price of ['$3,000','$1,250','$600']) {
@@ -73,8 +132,12 @@ await briefOption.locator('summary').press('Enter');
 const question=page.locator('#buyer-questions details').first();
 await question.locator('summary').press('Enter');
 ensure(await question.locator('p').isVisible(),'The FAQ must open with the keyboard');
-const textColor=await pilotAction.evaluate(el=>getComputedStyle(el).color);
-ensure(textColor==='rgb(255, 255, 255)','Pilot button needs a legible label');
+const pilotColors = await pilotAction.evaluate(el => ({
+  text: getComputedStyle(el).color,
+  surface: getComputedStyle(el).backgroundColor
+}));
+ensure(pilotColors.text === 'rgb(255, 255, 255)' && pilotColors.surface === 'rgb(11, 25, 51)',
+  'Pilot button needs a white label on Midnight');
 await page.evaluate(()=>window.scrollTo(0,0));
 const body=await page.locator('body').innerText();for(const p of ['$600','$1,800','$3,000 USD per month','$1,250 USD','fixed project fee'])ensure(body.includes(p),'Missing price '+p);await page.screenshot({path:path.join(shots,'engagements-'+width+'.png'),fullPage:true});}}await ctx.close();}
 const aboutContext=await context(390),aboutPage=await aboutContext.newPage();

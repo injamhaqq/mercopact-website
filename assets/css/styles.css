@@ -1,3 +1,22 @@
-@import url("styles-1.css");
-@import url("styles-2.css");
-@import url("styles-3.css");
+@import url("styles-1.css?v=pact-v1");
+@import url("styles-2.css?v=pact-v1");
+@import url("styles-3.css?v=pact-v1");
+
+/* The Pact palette. Use the stronger link tone for text on light surfaces. */
+:root {
+  --mp-midnight: #0B1933;
+  --mp-midnight-rgb: 11 25 51;
+  --mp-accent: #3D76ED;
+  --mp-azure-rgb: 61 118 237;
+  --mp-white: #FFFFFF;
+  --mp-paper: #F4F7FB;
+  --mp-line: #D7E0EC;
+  --mp-control: #748399;
+  --mp-muted: #46556A;
+  --mp-shade: #1C3356;
+  --mp-link: #244FB8;
+  --mp-on-dark: #B4CCFF;
+  --mp-muted-on-dark: #D3DEEE;
+  --mp-line-on-dark: #697F9C;
+  --mp-selection: #DFE8FF;
+}
