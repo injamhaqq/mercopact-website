@@ -1,4 +1,7 @@
 (() => {
+  const walkthrough = document.getElementById('sample-walkthrough');
+  if (walkthrough) walkthrough.open = ['#sample-first-message', '#sample-walkthrough'].includes(location.hash);
+
   const cleanRoutes = {
     'buyer-development.html': '/buyer-development/',
     'international-markets.html': '/international-markets/',
