@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/css/responsive.css?v=pact-v1">
 
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://mercopact.com/#organization","name":"MERCOPACT","url":"https://mercopact.com/","logo":"https://mercopact.com/assets/images/logo/mercopact-pact-on-white.png","description":"International B2B buyer research, distributor development and approved sales outreach."}</script>
-  <link rel="stylesheet" href="/assets/css/mercopact-brand.css?v=pact-v1">
-  <link rel="stylesheet" href="/assets/css/booking.css?v=1">
+  <link rel="stylesheet" href="/assets/css/mercopact-brand.css?v=pact-v2">
+  <link rel="stylesheet" href="/assets/css/booking.css?v=2">
 </head>
 <body class="booking-page">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -43,14 +43,16 @@
   <div class="container booking-layout">
     <div class="booking-intro">
       <h1>Book a <span>20-minute</span> call</h1>
-      <p class="booking-lead">Tell me what you sell and who you want to reach. We’ll discuss where Mercopact can help.</p>
       <p class="booking-host"><strong>Injam Haq</strong><span>Founder, Mercopact</span></p>
     </div>
     <section class="booking-schedule" aria-labelledby="booking-calendar-title">
       <div class="booking-card">
         <div class="booking-card-heading">
           <h2 id="booking-calendar-title">Choose a date and time</h2>
-          <p>Check the time zone before choosing a slot.</p>
+          <div class="booking-zone" id="booking-zone" hidden>
+            <span id="booking-zone-name"></span>
+            <button id="booking-zone-change" type="button" aria-controls="booking-calendar" aria-expanded="false">Change time zone</button>
+          </div>
         </div>
         <div id="booking-calendar" hidden></div>
         <p class="booking-status" id="booking-status" role="status"></p>
@@ -78,6 +80,6 @@
   </div>
 </footer>
 <script src="/assets/js/main.js?v=20261231-journey" defer></script>
-<script src="/assets/js/booking.js?v=1" defer></script>
+<script src="/assets/js/booking.js?v=2" defer></script>
 </body>
 </html>

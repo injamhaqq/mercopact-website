@@ -200,3 +200,34 @@
   .booking-back { gap: .25rem; font-size: .8rem; }
   #booking-calendar.is-ready iframe { min-height: 570px; }
 }
+
+.booking-host { margin-top: .85rem; }
+.booking-zone:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 .65rem;
+  color: var(--mp-muted);
+  font-size: .8rem;
+}
+.booking-zone button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mp-link);
+  font: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.booking-zone button[aria-disabled="true"] { text-decoration: none; cursor: default; }
+
+@media (max-width: 680px) {
+  .booking-main { padding-top: 1rem; }
+  .booking-layout { gap: .85rem; }
+  .booking-intro::before { display: none; }
+  .booking-main .booking-intro h1 { font-size: clamp(1.6rem, 6.5vw, 2.3rem); }
+  .booking-host { margin-top: .35rem; }
+  .booking-card-heading { padding-block: .65rem 0; }
+}
