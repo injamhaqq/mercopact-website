@@ -53,7 +53,7 @@
   background: var(--mp-accent);
 }
 
-.booking-intro h1 {
+.booking-main .booking-intro h1 {
   max-width: 11ch;
   margin: 0;
   font-family: var(--mp-sans);
@@ -181,7 +181,7 @@
     gap: 1.4rem;
   }
 
-  .booking-intro h1 { max-width: none; }
+  .booking-main .booking-intro h1 { max-width: none; }
   .booking-intro .booking-lead { max-width: 45ch; }
 }
 
@@ -192,7 +192,7 @@
 
   .booking-main { padding-block: 1.5rem 2rem; }
   .booking-intro::before { margin-bottom: .75rem; }
-  .booking-intro h1 { font-size: 2.45rem; }
+  .booking-main .booking-intro h1 { font-size: 2.45rem; }
   .booking-intro .booking-lead { margin: .65rem 0 .8rem; font-size: .95rem; }
   .booking-host { display: flex; flex-wrap: wrap; column-gap: .55rem; }
   .booking-back { gap: .25rem; font-size: .8rem; }
