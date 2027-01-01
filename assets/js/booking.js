@@ -69,7 +69,6 @@
     config: { layout: 'month_view', theme: 'light' }
   });
   schedule('ui', {
-    hideEventTypeDetails: true,
     layout: 'month_view',
     cssVarsPerTheme: { light: { 'cal-brand': '#0B1933' } }
   });
