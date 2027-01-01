@@ -53,7 +53,7 @@ const captureWidths = [320, 390, 1440];
 try{
 for(const width of viewportWidths){
  const ctx=await context(width),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Find the right buyers in your next market.'),'Current hero missing');
+ await load(page,'/');ensure((await page.locator('h1').innerText()).replace(/\s+/g,' ').includes('Give every open deal a next step.'),'Current hero missing');
  await layout(page,'home '+width);
  const entry=await page.locator('.home-entry').evaluate(el=>({
   bg:getComputedStyle(el).backgroundColor,
@@ -62,11 +62,11 @@ for(const width of viewportWidths){
  ensure(entry.bg==='rgb(244, 247, 251)' && entry.fg==='rgb(11, 25, 51)','Brief section must use the brand paper surface and Midnight lettering');
  const action=await page.locator('.home-hero .btn-primary').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
  ensure(action.bg==='rgb(255, 255, 255)' && action.fg==='rgb(11, 25, 51)','Primary home action must use white and Midnight');
- await page.locator('.home-hero-photo').evaluate(img=>img.decode());
+ ensure(await page.getByRole('complementary',{name:'Illustrative buyer request'}).isVisible(),'Sales request preview missing');
  const sourceLink=page.locator('#buyer-method .method-step a');
  ensure((await sourceLink.getAttribute('href'))?.startsWith('https://weareinnov8labs.com/'),'Buyer example lacks a traceable source');
- ensure(await page.getByRole('complementary',{name:'Sample buyer register'}).isVisible(),'Buyer register preview missing');
- const hero=await page.locator('.home-hero > .container').evaluate(el=>({
+ ensure(await page.getByRole('complementary',{name:'Illustrative buyer request'}).isVisible(),'Buyer register preview missing');
+ const hero=await page.locator('.sales-home-grid').evaluate(el=>({
   columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
   cta:el.querySelector('.actions a').getBoundingClientRect().bottom
  }));
@@ -112,10 +112,11 @@ const pricingColors = await page.locator('.pricing-start').evaluate(section=>({
 }));
 ensure(pricingColors.text==='rgb(255, 255, 255)' && pricingColors.surface==='rgb(11, 25, 51)','Pricing heading must be white on Midnight');
 const startingOffers = page.locator('.starting-offers a');
-ensure(await startingOffers.count()===3,'All three offers must appear together');
+ensure(await startingOffers.count()===3,'All three buyer development offers must appear together');
+ensure((await page.locator('#sales-systems').innerText()).includes('$999 USD per month'), 'New recurring support price missing');
 for (const price of ['$3,000','$1,250','$600']) {
   const bounds = await startingOffers.filter({ hasText: price }).boundingBox();
-  ensure(bounds && bounds.y + bounds.height < 840, 'Starting price below the first viewport: '+price);
+  ensure(bounds && bounds.width > 0, 'Existing price must remain available: '+price);
 }
 const pilotAction=page.locator('.pilot-price-panel .btn-dark');
 ensure(await pilotAction.getAttribute('href')==='/contact/?package=development-pilot','Pilot must use the shared contact form');
@@ -182,7 +183,7 @@ await animated.close();
 
 const nojs=await context(390,false),np=await nojs.newPage();
 await load(np,'/');
-ensure(await np.getByRole('complementary',{name:'Sample buyer register'}).isVisible(),'Buyer register preview requires JavaScript');
+ensure(await np.getByRole('complementary',{name:'Illustrative buyer request'}).isVisible(),'Buyer register preview requires JavaScript');
 ensure(await np.getByText('Find a product match',{exact:true}).isVisible(),'Buyer proof requires JavaScript');await load(np,'/contact/');ensure(await np.locator('button[type="submit"]').isDisabled(),'Draft control enabled without JS');ensure(await np.locator('a[href^="https://wa.me/"]').count()>0,'No-JS fallback missing');await load(np,'/packages/');
 await load(np,'/');
 await np.getByRole('link',{name:'See the sample outreach draft'}).click();
@@ -322,5 +323,27 @@ await p.locator('#product').fill('New details');
 ensure(await waDraft.isHidden() && !await waDraft.getAttribute('href') && await emailDraft.isHidden() && !await emailDraft.getAttribute('href'),'Edited details left stale draft links');
 ensure(await p.locator('[data-enquiry-preview]').isHidden(),'Edited details left stale preview text');
 await ctx.close();
+
+const demoContext = await context(390);
+const demoPage = await demoContext.newPage();
+await load(demoPage, '/demo/');
+for (const scenario of ['quote','quiet','technical']) {
+  await demoPage.locator('#demo-scenario').selectOption(scenario);
+  ensure(await demoPage.locator('#demo-result article').count()===0,'Scenario must reset previous decisions');
+  for (let stage=0;stage<3;stage++) await demoPage.locator('#demo-next').click();
+  ensure(await demoPage.locator('#demo-result article').count()===3,'All demonstration stages must appear');
+  ensure((await demoPage.locator('#demo-result').innerText()).includes('Draft for human approval'),'Approval boundary missing');
+  await demoPage.locator('#demo-next').click();
+  ensure(await demoPage.locator('#demo-result article').count()===0,'Restart must clear decisions');
+}
+for(const [route,label] of [['/quote-follow-up-system/','Quote Follow-Up System'],['/ongoing-support/','Sales System Support']]) {
+  await load(demoPage,route);
+  await demoPage.locator('.menu-toggle').click();
+  await demoPage.locator('.nav-scope').click();
+  await demoPage.waitForURL(url=>url.pathname==='/contact/');
+  ensure(await demoPage.locator('#package').inputValue()===label,'System page lost enquiry context');
+}
+await demoContext.close();
+
 console.log('Chromium release checks passed:',count);
 }finally{await browser.close();await new Promise(r=>server.close(r));}

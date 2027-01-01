@@ -3,6 +3,8 @@
   if (!form) return;
 
   const options = {
+    'sales-system': 'Quote Follow-Up System',
+    'system-support': 'Sales System Support',
     brief: 'Buyer Development Brief',
     'development-pilot': 'Buyer Development Pilot',
     pilot: 'Buyer Development Brief',
