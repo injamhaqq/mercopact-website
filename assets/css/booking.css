@@ -56,7 +56,11 @@
 .booking-intro h1 {
   max-width: 11ch;
   margin: 0;
-  font-size: clamp(2.75rem, 4.5vw, 4.6rem);
+  font-family: var(--mp-sans);
+  font-weight: 750;
+  letter-spacing: -.055em;
+  line-height: 1.03;
+  font-size: clamp(2.75rem, 4.3vw, 4.3rem);
 }
 
 .booking-intro .booking-lead {
@@ -153,6 +157,7 @@
 
 #booking-calendar:not([hidden]) { min-height: 360px; }
 #booking-calendar iframe { display: block; border: 0; }
+#booking-calendar.is-ready iframe { min-height: 500px; }
 
 .booking-page .site-footer { padding-block: 1.25rem; }
 
@@ -191,4 +196,5 @@
   .booking-intro .booking-lead { margin: .65rem 0 .8rem; font-size: .95rem; }
   .booking-host { display: flex; flex-wrap: wrap; column-gap: .55rem; }
   .booking-back { gap: .25rem; font-size: .8rem; }
+  #booking-calendar.is-ready iframe { min-height: 570px; }
 }
