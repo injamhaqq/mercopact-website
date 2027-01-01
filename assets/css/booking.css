@@ -1,0 +1,202 @@
+.booking-page {
+  background: var(--mp-white);
+}
+
+.booking-page .site-header {
+  position: relative;
+}
+
+.booking-page .header-inner,
+.booking-layout,
+.booking-footer {
+  width: min(calc(100% - 64px), 1360px);
+}
+
+.booking-page .header-inner {
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.booking-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  font-size: .875rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.booking-main {
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, .88fr) minmax(0, 2fr);
+  grid-template-areas: "intro calendar" "details calendar";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 2rem clamp(1.5rem, 4vw, 4.5rem);
+}
+
+.booking-intro { grid-area: intro; }
+.booking-schedule { grid-area: calendar; min-width: 0; }
+.booking-details { grid-area: details; }
+
+.booking-intro::before {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 3px;
+  margin-bottom: 1.25rem;
+  background: var(--mp-accent);
+}
+
+.booking-main .booking-intro h1 {
+  max-width: 15ch;
+  margin: 0;
+  font-family: var(--mp-sans);
+  font-weight: 750;
+  letter-spacing: -.055em;
+  line-height: 1.03;
+  font-size: clamp(2.75rem, 3.9vw, 3.9rem);
+}
+
+.booking-main .booking-intro h1 span { white-space: nowrap; }
+
+.booking-intro .booking-lead {
+  margin: 1rem 0 1.25rem;
+  color: var(--mp-muted);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.booking-host {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.booking-host strong { display: block; color: var(--mp-midnight); }
+.booking-host span { color: var(--mp-muted); }
+
+.booking-details {
+  border-top: 1px solid var(--mp-line);
+  padding-top: 1.25rem;
+  font-size: .9rem;
+  color: var(--mp-muted);
+}
+
+.booking-main .booking-details h2,
+.booking-main .booking-card h2 {
+  margin: 0;
+  font: 750 1rem/1.35 var(--mp-sans);
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+
+.booking-details ul {
+  margin: .65rem 0 .95rem;
+  padding-inline-start: 1.1rem;
+}
+
+.booking-details li + li { margin-top: .35rem; }
+.booking-details li::marker { color: var(--mp-link); }
+.booking-details p { margin: 0; }
+
+.booking-card {
+  border: 1px solid var(--mp-line);
+  border-top: 3px solid var(--mp-accent);
+  border-radius: .75rem;
+  background: var(--mp-paper);
+  box-shadow: 0 10px 30px rgb(var(--mp-midnight-rgb) / .05);
+}
+
+.booking-card-heading,
+.booking-fallback,
+.booking-status:not(:empty) {
+  padding-inline: clamp(.875rem, 2vw, 1.5rem);
+}
+
+.booking-card-heading { padding-block: 1.15rem .85rem; }
+
+.booking-card-heading p,
+.booking-status,
+.booking-alternative,
+.booking-fallback {
+  font-size: .875rem;
+  color: var(--mp-muted);
+}
+
+.booking-card-heading p,
+.booking-alternative { margin: .35rem 0 0; }
+
+.booking-alternative { margin-top: .85rem; }
+
+.booking-status {
+  margin: 0;
+  background: var(--mp-white);
+}
+
+.booking-status:not(:empty) { padding-block: .75rem; }
+
+.booking-fallback {
+  padding-block: .2rem;
+  border-top: 1px solid var(--mp-line);
+}
+
+.booking-main :is(.booking-fallback, .booking-alternative) a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  color: var(--mp-link);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+#booking-calendar:not([hidden]) { min-height: 360px; }
+#booking-calendar iframe { display: block; border: 0; }
+#booking-calendar.is-ready iframe { min-height: 500px; }
+
+.booking-page .site-footer { padding-block: 1.25rem; }
+
+.booking-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+
+.booking-footer .mercopact-footer-logo { width: 168px; height: auto; }
+.booking-footer .footer-legal a { padding-block: .75rem; }
+
+@media (max-width: 1100px) {
+  .booking-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "calendar" "details";
+    grid-template-rows: auto;
+    max-width: 820px;
+    gap: 1.4rem;
+  }
+
+  .booking-main .booking-intro h1 { max-width: none; }
+  .booking-intro .booking-lead { max-width: 45ch; }
+}
+
+@media (max-width: 680px) {
+  .booking-page .header-inner,
+  .booking-layout,
+  .booking-footer { width: calc(100% - 28px); }
+
+  .booking-main { padding-block: 1.5rem 2rem; }
+  .booking-intro::before { margin-bottom: .75rem; }
+  .booking-main .booking-intro h1 { font-size: 2.45rem; }
+  .booking-intro .booking-lead { margin: .65rem 0 .8rem; font-size: .95rem; }
+  .booking-host { display: flex; flex-wrap: wrap; column-gap: .55rem; }
+  .booking-back { gap: .25rem; font-size: .8rem; }
+  #booking-calendar.is-ready iframe { min-height: 570px; }
+}
