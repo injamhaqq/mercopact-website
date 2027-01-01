@@ -1,4 +1,7 @@
 (() => {
+  const walkthrough = document.getElementById('sample-walkthrough');
+  if (walkthrough) walkthrough.open = ['#sample-first-message', '#sample-walkthrough'].includes(location.hash);
+
   const cleanRoutes = {
     'buyer-development.html': '/buyer-development/',
     'international-markets.html': '/international-markets/',
@@ -34,6 +37,8 @@
   // Preserve the offer on existing links to the old inline enquiry.
   const scopeLink = document.querySelector('#pricing-scope-link');
   const requestedOffer = new URLSearchParams(location.search).get('package');
+  const systemOffer = { '/quote-follow-up-system/': 'sales-system', '/ongoing-support/': 'system-support', '/demo/': 'sales-system', '/sample-system-scope/': 'sales-system', '/sample-monthly-review/': 'system-support' }[location.pathname];
+  if (systemOffer) document.querySelectorAll('.nav-scope').forEach(link => { link.href = '/contact/?package=' + systemOffer; });
   if (scopeLink && [...document.querySelectorAll('[data-enquiry-package]')].some(link => link.dataset.enquiryPackage === requestedOffer)) {
     scopeLink.href = '/contact/?package=' + encodeURIComponent(requestedOffer);
   }
