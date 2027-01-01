@@ -78,3 +78,11 @@ The homepage photo is served as a local WebP. When replacing it, use a relevant 
 - Verify the named contact destinations and the enquiry draft on mobile and desktop.
 - Keep public claims tied to evidence or client-approved proof. Match commercial terms to the signed scope template before changing commitments.
 - Run the static and browser checks, then verify the live custom domain and share assets after deployment.
+
+## Sales systems release
+
+The sales system pages describe a scoped implementation service. The browser demonstration at /demo/ uses fixed fictional scenarios and makes no calls to an inbox, CRM or AI API. Client implementations require a separate agreed scope, compatible tools and authorised access.
+
+Implementation is USD 3,000 once. Optional support is USD 999 per month. Keep the existing buyer development fees and terms separate. The enquiry page prepares email and WhatsApp drafts and never transmits them itself.
+
+Use the approved Pact vectors, Midnight #0B1933, Azure #3D76ED and white. New section styles are scoped in assets/css/sales-system.css. Keep all legacy routes and researched source links.

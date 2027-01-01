@@ -17,6 +17,8 @@ jobs:
         run: |
           node --check assets/js/forms.js
           node --check assets/js/main.js
+          node --check assets/js/sales-demo.js
+          node --check assets/js/booking.js
       - name: Verify site trust, research, links and forms
         run: node scripts/verify-trust-pages.js
 
