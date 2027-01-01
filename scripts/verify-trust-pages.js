@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(path.join(root,f),'utf8');
 const exists = f => fs.existsSync(path.join(root,f));
 let checks = 0;
 const ensure = (pass, why) => { checks++; if (!pass) throw new Error(why); };
-const nested = ['services/index.html','strategic-sourcing/index.html','commercial-intelligence/index.html','opportunities/index.html','managed-export-sales/index.html','opportunity-recovery/index.html','buyer-outreach-sprint/index.html'];
+const nested = ['services/index.html','strategic-sourcing/index.html','commercial-intelligence/index.html','opportunities/index.html','managed-export-sales/index.html','opportunity-recovery/index.html','buyer-outreach-sprint/index.html','book/index.html'];
 const pages = [...fs.readdirSync(root).filter(f=>f.endsWith('.html')&&!f.startsWith('route-')&&!['buyer-growth.html','bangladesh-market-entry.html','global-buyer-pilot.html'].includes(f)),...nested];
 const routes = new Map([['/','index.html'],...nested.map(f=>['/'+f.replace('index.html',''),f])]);
 for (const f of fs.readdirSync(root).filter(f=>f.startsWith('route-')&&f.endsWith('.html'))) {
@@ -28,10 +28,17 @@ for(const f of pages) {
       tags[0].includes('width="2400" height="560"') && !tags[0].includes('srcset='), f+' '+label+' must use the approved Pact artwork');
   }
   ensure(!/mercopact-primary-lockup-v7|brand-final-v7\.css|mercopact-emblem\.webp/.test(html),f+' uses retired branding');
-  ensure(html.includes('id="primary-navigation"')&&html.includes('aria-controls="primary-navigation"'),f+' missing accessible navigation');
   ensure(html.includes('<footer class="site-footer">'),f+' missing footer');
-  const nav=html.match(/<nav id="primary-navigation"[\s\S]*?<\/nav>/)?.[0]||'';
-  for(const href of ['/services/','/how-we-work/','/research-examples.html','/packages/','/about/']) ensure(nav.includes('href="'+href+'"'),f+' missing navigation '+href);
+  if (f === 'book/index.html') {
+    ensure(html.includes('<nav aria-label="Booking navigation">') && html.includes('href="/">'), 'Booking page must link back to the site');
+    ensure(html.includes('id="booking-calendar"') && html.includes('src="/assets/js/booking.js?v=1"'), 'Booking page must load the inline calendar');
+    ensure(html.includes('href="https://cal.com/injamhaq/mercopact"') && html.includes('href="/contact/"'), 'Booking page must preserve the direct and written options');
+  } else {
+    ensure(html.includes('id="primary-navigation"')&&html.includes('aria-controls="primary-navigation"'),f+' missing accessible navigation');
+    const nav=html.match(/<nav id="primary-navigation"[\s\S]*?<\/nav>/)?.[0]||'';
+    for(const href of ['/services/','/how-we-work/','/research-examples.html','/packages/','/about/']) ensure(nav.includes('href="'+href+'"'),f+' missing navigation '+href);
+    ensure(html.includes('href="/book/"') && !html.includes('href="https://cal.com/injamhaq/mercopact"'),f+' booking links must point to the booking page');
+  }
   const title=html.match(/<title>([^<]+)<\/title>/i)?.[1]||'';
   const desc=html.match(/<meta name="description" content="([^"]+)"/i)?.[1]||'';
   ensure(title.length>8 && title.length<=85,f+' invalid title');
@@ -166,7 +173,7 @@ for (const pathname of reachable) {
   }
 }
 for (const pathname of pageLinks.keys()) ensure(reachable.has(pathname), 'No visitor link from the homepage to '+pathname);
-ensure(urls.length===29,'Preserve public sitemap routes and include the sample written scope');
+ensure(urls.length===30,'Preserve public sitemap routes and add the booking page');
 ensure(!urls.some(url => url.includes('global-buyer-pilot') || url.includes('sample-india-packaging')), 'Sitemap must omit migrated or archived URLs');
 ensure(urls.length===new Set(urls).size,'Duplicate sitemap URLs');
 for(const url of urls){const u=new URL(url);ensure(u.hostname==='mercopact.com','Foreign sitemap domain');const mapped = routes.get(u.pathname)||u.pathname.slice(1); ensure(exists(mapped),'Missing sitemap page '+u.pathname);const wrapper=read(mapped); const include=wrapper.match(/include_relative\s+(\S+)/)?.[1];ensure((include?read(include):wrapper).includes('rel="canonical" href="'+url+'"'),'Canonical mismatch '+u.pathname);}
