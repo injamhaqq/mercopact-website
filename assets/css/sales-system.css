@@ -52,3 +52,4 @@
 }
 
 .sales-hero .actions{margin-top:24px}.sales-demo button.btn{border-radius:6px;text-transform:none;letter-spacing:0;font:750 16px Manrope,sans-serif;padding:14px 22px;min-height:48px}
+.sales-home :focus-visible,.sales-hero :focus-visible{outline-color:#fff}
